@@ -43,7 +43,7 @@ function toMinor(str, currency) {
   if (exp === undefined) throw new Error(`moeda desconhecida ${currency}`);
   if (!/^-?\d+(\.\d+)?$/.test(str)) throw new Error(`invalid amount ${str}`);
   const [int, frac = ""] = str.replace("-", "").split(".");
-  if (frac.length > exp) throw new Error(`${currency} only has ${exp} decimal places`);
+  if (frac.length > exp) throw new Error(`${currency} only has ${exp} decimal places`); // frac.length = quantos dígitos depois do ponto
   const minor = BigInt(int + frac.padEnd(exp, "0")); // "12" + "34" → 1234n
   return str.startsWith("-") ? -minor : minor;
 }
@@ -54,6 +54,10 @@ function toMinor(str, currency) {
 //   "500"     JPY     0       500n
 //   "1.234"   BHD     3       1234n
 toMinor("12.34", "EUR"); // result ==> 1234n
+/* exp   = 2
+   int   = "12",  frac = "34"     <- split(".") parte a string em duas
+   frac.length = 2, não passa de 2 → sem erro
+   minor = BigInt("12" + "34") = 1234n */
 toMinor("500", "JPY"); // result ==> 500n
 toMinor("1.234", "BHD"); // result ==> 1234n
 assert.throws(() => toMinor("1.234", "EUR")); // note: lança erro — EUR só tem 2 casas
@@ -83,6 +87,10 @@ function fromMinor(minor, currency) {
 //   -1234n    BHD     "1234"   "-1.234"
 fromMinor(5n, "EUR"); // result ==> "0.05"
 fromMinor(-1234n, "BHD"); // result ==> "-1.234"
+/* exp = 3,  neg = true
+   s   = "1234"            <- já tem 4 dígitos (exp + 1), o padStart não acrescenta zeros
+   out = "1" + "." + "234" = "1.234"
+   return "-" + "1.234" */
 
 // Confusão possível: guardar "0.05" vs guardar 5n — a string é só para ler; guardar strings obriga a converter em cada conta.
 // Para recordar: inteiro dentro, string só à saída.
@@ -111,6 +119,8 @@ function divHalfEven(a, b) {
 //   26n / 10n   2,6     2    não       3n  (passa de metade)
 divHalfEven(25n, 10n); // result ==> 2n
 divHalfEven(35n, 10n); // result ==> 4n
+/* q = 3n,  r = 5n,  twice = 10n
+   twice === b (empate) e q é ímpar → q += 1n → 4n */
 divHalfEven(26n, 10n); // result ==> 3n
 divHalfEven(-25n, 10n); // result ==> -2n
 
@@ -160,6 +170,12 @@ function allocate(total, ratios) {
 //   divisão inteira    [333, 333, 333]     1
 //   +1 ao maior resto  [334, 333, 333]     0
 const split = allocate(1000n, [1n, 1n, 1n]); // result ==> [334n, 333n, 333n]
+/* sum   = 3n
+   parts = [333n, 333n, 333n]
+   rems  = [{ i: 0, rem: 1n }, { i: 1, rem: 1n }, { i: 2, rem: 1n }]
+   left  = 1000n - 999n = 1n
+   sort  → ordem igual (restos empatados → fica a ordem original)
+   loop  → parts[0] += 1n → parts = [334n, 333n, 333n], left = 0n */
 split.reduce((a, b) => a + b, 0n); // result ==> 1000n  (nenhum cêntimo perdido)
 allocate(100n, [70n, 30n]); // result ==> [70n, 30n]
 
@@ -190,7 +206,7 @@ class Ledger {
 
   #post(txId, phase, legs) {
     if (this.#txIds.has(txId)) throw new Error(`duplicate tx ${txId}`);
-    if (legs.length < 2) throw new Error("needs ≥ 2 entries");
+    if (legs.length < 2) throw new Error("needs ≥ 2 entries"); // legs.length = quantos lançamentos tem a transação
     const sum = legs.reduce((s, l) => s + l.amount, 0n);
     if (sum !== 0n) throw new Error(`tx ${txId} does not sum to zero (${sum})`);
     this.#txIds.add(txId);
@@ -241,7 +257,7 @@ class Ledger {
   // Corrigir = nova transação, ao contrário, com referência à original. Nunca editar a original.
   reverse(txId, originalTxId) {
     const orig = this.#entries.filter((e) => e.txId === originalTxId && e.phase === "committed");
-    if (orig.length === 0) throw new Error("nothing to reverse");
+    if (orig.length === 0) throw new Error("nothing to reverse"); // orig.length = quantos lançamentos committed a original tem
     this.#post(txId, "committed", orig.map((e) => ({ account: e.account, amount: -e.amount, reverses: originalTxId })));
   }
 
@@ -274,8 +290,17 @@ class Ledger {
 // O que guarda: L = um ledger; "bank:cash" = conta interna do banco (pode ficar negativa); "alice" = cliente.
 
 const L = new Ledger();
+/* #entries ==> []
+   #txIds   ==> []
+   #internal ==> []      (campos privados: só se veem por dentro da class) */
 L.openInternal("bank:cash");
+/* #internal ==> ["bank:cash"]      (#entries e #txIds continuam vazios) */
 L.transfer("dep-1", "bank:cash", "alice", 10000n); // depósito de €100,00
+/* #entries ==> [
+     { txId: "dep-1", phase: "committed", account: "bank:cash", amount: -10000n },
+     { txId: "dep-1", phase: "committed", account: "alice",     amount: 10000n },
+   ]
+   #txIds   ==> ["dep-1"] */
 
 // Antes → operação → depois
 //   conta        antes   transfer("dep-1", 10000n)   depois
@@ -285,6 +310,7 @@ L.transfer("dep-1", "bank:cash", "alice", 10000n); // depósito de €100,00
 L.balance("alice"); // result ==> 10000n
 L.balance("bank:cash"); // result ==> -10000n
 assert.throws(() => L.transfer("dep-1", "bank:cash", "alice", 1n), /duplicate/); // note: lança erro — mesmo txId duas vezes
+/* #entries e #txIds iguais a antes: o erro vem antes do push */
 
 // Confusão possível: txId vs idempotency key — o txId impede a mesma transação no ledger; a key (§4) impede o mesmo request HTTP de correr duas vezes.
 // Para recordar: transferir = −X de um lado, +X do outro.
@@ -298,6 +324,12 @@ assert.throws(() => L.transfer("dep-1", "bank:cash", "alice", 1n), /duplicate/);
 // O que guarda: os lançamentos pending levam hold = "auth-1", para saber a que retenção pertencem.
 
 L.authorise("auth-1", "alice", "merchant", 3000n);
+/* #entries ==> [
+     dep-1 (os 2 de antes),
+     { txId: "auth-1", phase: "pending", account: "alice",    amount: -3000n, hold: "auth-1" },   <- novo
+     { txId: "auth-1", phase: "pending", account: "merchant", amount: 3000n,  hold: "auth-1" },   <- novo
+   ]                                       4 lançamentos
+   #txIds   ==> ["dep-1", "auth-1"] */
 
 // Antes → operação → depois
 //   conta / saldo             antes    authorise €30   depois
@@ -310,6 +342,7 @@ L.balance("alice", "pending"); // result ==> -3000n
 L.available("alice"); // result ==> 7000n  (pode gastar €70)
 L.available("merchant"); // result ==> 0n  (uma retenção a entrar não é dinheiro disponível)
 assert.throws(() => L.authorise("auth-2", "alice", "merchant", 8000n), /insufficient/); // note: lança erro — 8000 > 7000 disponíveis
+/* #entries e #txIds iguais a antes: o #checkFunds falha antes do #post, "auth-2" não fica gasto */
 
 // Confusão possível: saldo vs saldo disponível — saldo = liquidado; disponível = liquidado − retenções a sair.
 // Para recordar: retido ≠ liquidado.
@@ -323,6 +356,15 @@ assert.throws(() => L.authorise("auth-2", "alice", "merchant", 8000n), /insuffic
 // O que guarda: auth = os lançamentos da autorização; from/to = quem paga e quem recebe; finalAmount = o valor capturado.
 
 L.settle("set-1", "auth-1", 2500n);
+/* auth  = os 2 lançamentos de "auth-1";  from = o da alice (−3000n);  to = o do merchant (+3000n)
+   #entries ==> [
+     dep-1, auth-1 (os 4 de antes),
+     { txId: "set-1:release", phase: "pending",   account: "alice",    amount: 3000n,  hold: "auth-1" },   <- novo
+     { txId: "set-1:release", phase: "pending",   account: "merchant", amount: -3000n, hold: "auth-1" },   <- novo
+     { txId: "set-1",         phase: "committed", account: "alice",    amount: -2500n },                   <- novo
+     { txId: "set-1",         phase: "committed", account: "merchant", amount: 2500n },                    <- novo
+   ]                                       8 lançamentos
+   #txIds   ==> ["dep-1", "auth-1", "set-1:release", "set-1"]      (um settle grava 2 transações) */
 
 // Antes → operação → depois
 //   alice              antes    settle €25                 depois
@@ -345,6 +387,13 @@ L.available("alice"); // result ==> 7500n
 // O que guarda: orig = os lançamentos committed da transação original; o estorno grava o simétrico de cada um.
 
 L.reverse("ref-1", "set-1");
+/* orig = os 2 lançamentos committed de "set-1" (alice −2500n, merchant +2500n)
+   #entries ==> [
+     dep-1, auth-1, set-1:release, set-1 (os 8 de antes, intactos),
+     { txId: "ref-1", phase: "committed", account: "alice",    amount: 2500n,  reverses: "set-1" },   <- novo
+     { txId: "ref-1", phase: "committed", account: "merchant", amount: -2500n, reverses: "set-1" },   <- novo
+   ]                                       10 lançamentos
+   #txIds   ==> ["dep-1", "auth-1", "set-1:release", "set-1", "ref-1"] */
 
 // Antes → operação → depois
 //   conta       antes    reverse("set-1")   depois
@@ -394,6 +443,7 @@ const p0 = { status: "authorised", authExpiresAt: 7 * DAY }; // validade de 7 di
 //   authorised    captured     dia 8     expired          erro
 //   authorised    refunded     dia 1     authorised       erro (sem captura → void, não refund)
 transition(p0, "captured", 1 * DAY).status; // result ==> "captured"
+// p0 ==> { status: "authorised", authExpiresAt: 604800000 }  (não muda: transition devolve um objeto novo com { ...payment })
 assert.throws(() => transition(p0, "captured", 8 * DAY), /expired → captured/); // note: lança erro — a retenção expirou
 assert.throws(() => transition(p0, "refunded", 1 * DAY), /authorised → refunded/); // note: lança erro — nada foi capturado
 
@@ -450,6 +500,11 @@ async function concurrentIdempotencyDemo() {
   //   B        in_progress        não cobra              409
   [a.status, b.status].sort(); // result ==> [201, 409]
   charges; // result ==> 1  (cobrado uma vez)
+  /* antes:            #rows ==> {}                                              charges = 0
+     A reserva:        #rows ==> { k1: { hash, state: "in_progress" } }          charges = 0
+     B lê a row:       vê "in_progress" → devolve 409, não mexe em nada
+     A acaba:          #rows ==> { k1: { hash, state: "done",
+                                         response: { status: 201, body: { chargeId: "ch_1" } } } }   charges = 1 */
 }
 
 // Confusão possível: verificar-e-depois-inserir vs reservar — dois requests podem passar o "existe?" ao mesmo tempo; só a reserva atómica (UNIQUE) decide um vencedor.
@@ -473,6 +528,9 @@ async function replayIdempotencyDemo() {
   replay; // result ==> { status: 201, body: { chargeId: "ch_1" } }
   charges; // result ==> 1
   (await store.run("k1", { amount: 9999, currency: "EUR" }, charge)).status; // result ==> 422
+  /* #rows não muda em nenhum dos dois: o "k1" já está "done", só se lê
+     #rows ==> { k1: { hash, state: "done", response: { status: 201, body: { chargeId: "ch_1" } } } }
+     charges = 1      (o handler charge nunca correu outra vez) */
 }
 
 // Confusão possível: 409 vs 422 — 409 = mesmo request ainda em curso (tenta mais tarde); 422 = key reutilizada com outro body (erro do cliente).
@@ -564,6 +622,7 @@ async function retryDemo() {
   let declines = 0;
   await assert.rejects(withRetry(async () => { declines++; throw { status: 402, code: "card_declined" }; })); // note: rejeita — a recusa volta logo
   declines; // result ==> 1  (uma recusa não se repete)
+  /* declines: 0 → 1 na tentativa 0; isRetryable dá false (402) → lança logo, sem 2.ª tentativa */
 }
 
 // Confusão possível: maxAttempts vs retries — maxAttempts = 4 são 4 calls no total (1 + 3 repetições), não 4 repetições.
@@ -600,7 +659,7 @@ async function retryDemo() {
 async function unknownOutcomeDemo() {
   const psp = { charges: new Map(), dropNext: true };
   psp.charge = async (key, amount) => {
-    if (!psp.charges.has(key)) psp.charges.set(key, { id: `ch_${psp.charges.size + 1}`, amount });
+    if (!psp.charges.has(key)) psp.charges.set(key, { id: `ch_${psp.charges.size + 1}`, amount }); // size = quantas keys (cobranças) já existem
     if (psp.dropNext) { psp.dropNext = false; throw { code: "ETIMEDOUT" }; } // cobrou, mas a response perdeu-se
     return psp.charges.get(key);
   };
@@ -615,6 +674,10 @@ async function unknownOutcomeDemo() {
   //   1         find("order-42")     igual           ch_1 (não cobra outra vez)
   result.id; // result ==> "ch_1"
   psp.charges.size; // result ==> 1  (cobrado uma vez)
+  // size = quantas keys ("order-42") ==> 1; não olha para os values
+  /* antes:       psp.charges ==> {}                                            dropNext = true
+     attempt 0:   psp.charges ==> { "order-42": { id: "ch_1", amount: 1000 } }   dropNext = false   (e lança ETIMEDOUT)
+     attempt 1:   find devolve { id: "ch_1", amount: 1000 }; psp.charges não muda */
 }
 
 // Confusão possível: "deu erro" vs "não sei" — um timeout pode esconder uma cobrança feita. Se não for possível consultar, marcar "unknown" e deixar a reconciliação (§8) decidir.
@@ -649,6 +712,9 @@ async function lostUpdateDemo() {
   //   verificar     5000 ≥ 3000     5000 ≥ 3000     5000
   //   escrever      5000 − 3000     5000 − 3000     2000 (saíram €60, desceu €30)
   acc.balance; // result ==> 2000n  (BUG)
+  /* acc ==> { balance: 5000n }    antes
+     acc ==> { balance: 2000n }    depois de A escrever (5000n − 3000n)
+     acc ==> { balance: 2000n }    depois de B escrever (5000n − 3000n outra vez: B usou o read velho) */
 }
 
 // Confusão possível: verificar no código vs verificar na DB — o if no código vê um value velho; a DB vê o value atual (UPDATE ... WHERE balance >= 3000).
@@ -687,6 +753,9 @@ async function optimisticLockDemo() {
   results.sort(); // result ==> ["declined", "ok"]
   row.balance; // result ==> 2000n
   row.version; // result ==> 1
+  /* row ==> { balance: 5000n, version: 0 }    antes
+     row ==> { balance: 2000n, version: 1 }    depois do compareAndSet de A (true)
+     row ==> { balance: 2000n, version: 1 }    B: compareAndSet(0, …) dá false, não muda; relê e recusa */
 }
 
 // Confusão possível: lock otimista vs FOR UPDATE — o otimista não bloqueia e repete em conflito (bom se os conflitos são raros); FOR UPDATE bloqueia a row (bom se muitos requests batem na mesma conta).

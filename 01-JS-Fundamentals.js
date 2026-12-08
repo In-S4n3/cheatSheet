@@ -45,7 +45,9 @@ const assert = require("node:assert/strict"); // só para os exemplos que lança
 // const - // serve para guardar algo que não vai ser substituído. É a escolha por omissão.
 {
   const friends = ["Tiago", "Adelia"];
+  // friends ==> ["Tiago", "Adelia"]
   friends.push("Rui"); // mudar o conteúdo é permitido
+  // friends ==> ["Tiago", "Adelia", "Rui"]
   friends; // result ==> ["Tiago", "Adelia", "Rui"]
   assert.throws(() => {
     const year = 1987;
@@ -66,7 +68,9 @@ const assert = require("node:assert/strict"); // só para os exemplos que lança
     return [outside, typeof inside]; // typeof não dá erro com um nome que não existe
   }
   let name; //      declarar: cria a caixa, vale undefined
+  // name ==> undefined
   name = "Tiago"; // atribuir: põe um value na caixa
+  // name ==> "Tiago"
   scope(); // result ==> ["var", "undefined"]
   name; // result ==> "Tiago"
 }
@@ -117,12 +121,19 @@ Array.isArray([]);     // result ==> true  (a forma certa de testar um array)
 {
   let p1 = 1987;
   let p2 = p1; // copia o value
+  // p2 ==> 1987
   p2++;
+  // p2 ==> 1988
+  // p1 ==> 1987
   const o1 = { year: 1987 };
   const o2 = o1; // o mesmo object, dois nomes
   o2.year++;
+  // o2 ==> { year: 1988 }
+  // o1 ==> { year: 1988 }
   const o3 = { ...o1 }; // cópia a sério (§15)
   o3.year++;
+  // o3 ==> { year: 1989 }
+  // o1 ==> { year: 1988 }
   p1; // result ==> 1987
   o1.year; // result ==> 1988
   o3.year; // result ==> 1989
@@ -171,7 +182,9 @@ Math.trunc(7 / 2); // result ==> 3  (divisão inteira)
 {
   let c = 1;
   const a = c++; // devolve 1 (o antigo) e depois soma: c = 2
+  // c ==> 2
   const b = ++c; // soma primeiro (c = 3) e devolve 3 (o novo)
+  // c ==> 3
   a; // result ==> 1
   b; // result ==> 3
   c; // result ==> 3
@@ -184,12 +197,16 @@ Math.trunc(7 / 2); // result ==> 3  (divisão inteira)
 {
   let total = 10;
   total += 5; // é total = total + 5
+  // total ==> 15
   let visits = 0;
   visits ||= 10; // 0 é falsy → atribui
+  // visits ==> 10
   let visits2 = 0;
   visits2 ??= 10; // 0 não é null/undefined → fica 0
+  // visits2 ==> 0
   let name = "tiago";
   name &&= name.toUpperCase(); // "tiago" é truthy → atribui
+  // name ==> "TIAGO"
   total; // result ==> 15
   visits; // result ==> 10
   visits2; // result ==> 0
@@ -367,15 +384,22 @@ false ?? true;   // result ==> false
     count += 1; // sem isto o loop nunca acaba
   }
   output; // result ==> [1, 2, 3]
+  /* volta 1: count 1 → output [1],       count 2
+     volta 2: count 2 → output [1, 2],    count 3
+     volta 3: count 3 → output [1, 2, 3], count 4
+     4 <= 3 é false → sai */
+  // count ==> 4
 
   let k = 10;
   do {
     k++;
   } while (k < 5);
+  // k ==> 11
   k; // result ==> 11  (o do...while corre uma vez antes de testar)
 
   let m = 10;
   while (m < 5) m++;
+  // m ==> 10
   m; // result ==> 10  (o while testa primeiro, por isso nunca correu)
 }
 // nota: while testa ANTES (pode correr 0 vezes); do...while testa DEPOIS (corre pelo menos 1 vez).
@@ -408,6 +432,14 @@ false ?? true;   // result ==> false
     odds.push(i);
   }
   odds; // result ==> [1, 3, 5]  (sem o break seria [1, 3, 5, 7, 9])
+  /* i 0 → par, continue
+     i 1 → odds [1]
+     i 2 → par, continue
+     i 3 → odds [1, 3]
+     i 4 → par, continue
+     i 5 → odds [1, 3, 5]
+     i 6 → par, continue
+     i 7 → 7 > 5, break    <- o 9 nunca é visto */
 }
 // nota: break dentro de forEach não funciona; usa for...of, some() ou find() (§10).
 
@@ -735,14 +767,15 @@ Math.sign(-5); // result ==> -1  (sinal: -1, 0 ou 1)
 // push(), pop(), unshift(), shift() - // serve para pôr e tirar nomes no fim ou no início do array (stack ou queue).
 {
   const names = ["david", "costa"];
+  // names ==> ["david", "costa"]
   names.push("pereira"); // result ==> 3  (devolve o novo tamanho)
-  //  names agora: ["david", "costa", "pereira"]   <- entrou no fim
+  // names ==> ["david", "costa", "pereira"]  (entrou no fim)
   names.unshift("tiago"); // result ==> 4
-  //  names agora: ["tiago", "david", "costa", "pereira"]   <- entrou no início
+  // names ==> ["tiago", "david", "costa", "pereira"]  (entrou no início)
   names.pop(); // result ==> "pereira"  (devolve o elemento tirado)
-  //  names agora: ["tiago", "david", "costa"]   <- saiu o do fim
+  // names ==> ["tiago", "david", "costa"]  (saiu o do fim)
   names.shift(); // result ==> "tiago"
-  //  names agora: ["david", "costa"]   <- saiu o do início
+  // names ==> ["david", "costa"]  (saiu o do início)
   names; // result ==> ["david", "costa"]   (voltou ao que era: 2 entraram, 2 saíram)
 }
 // nota: const r = [1].push(5) dá r = 2, não o array. push devolve um número.
@@ -752,9 +785,13 @@ Math.sign(-5); // result ==> -1  (sinal: -1, 0 ou 1)
 // splice(index, howMany, ...items) - // serve para apagar, trocar ou inserir um elemento no meio do array.
 {
   const items = ["i1", "i2", "i3", "i4", "i5"];
+  // items ==> ["i1", "i2", "i3", "i4", "i5"]
   items.splice(2, 1); // result ==> ["i3"]  (devolve um array com o que saiu)
+  // items ==> ["i1", "i2", "i4", "i5"]
   items.splice(3, 1, "i10"); // result ==> ["i5"]  (troca o i5 pelo i10)
+  // items ==> ["i1", "i2", "i4", "i10"]
   items.splice(3, 0, "i20"); // result ==> []  (howMany = 0, só insere)
+  // items ==> ["i1", "i2", "i4", "i20", "i10"]
   items; // result ==> ["i1", "i2", "i4", "i20", "i10"]
 }
 // nota: splice muda o original; slice só copia um pedaço (§10).
@@ -764,16 +801,22 @@ Math.sign(-5); // result ==> -1  (sinal: -1, 0 ou 1)
 // fill(), reverse(), copyWithin(), length = 0 - // serve para preencher, inverter ou esvaziar um array no próprio sítio.
 {
   const colors = ["red", "blue", "green"];
+  // colors ==> ["red", "blue", "green"]
   colors.fill("green", 1, 2); // fill(value, start, end): o end não entra
+  // colors ==> ["red", "green", "green"]
   colors; // result ==> ["red", "green", "green"]
 
   const inv = ["one", "two", "three"];
+  // inv ==> ["one", "two", "three"]
   const returned = inv.reverse();
+  // inv ==> ["three", "two", "one"]
   inv; // result ==> ["three", "two", "one"]
   returned === inv; // result ==> true  (o MESMO array, não uma cópia)
 
   const junk = [1, 2, 3];
-  junk.length = 0;
+  // junk ==> [1, 2, 3]
+  junk.length = 0; // length = quantos elementos; pôr 0 apaga todos
+  // junk ==> []
   junk; // result ==> []
 
   [1, 2, 3, 4, 5].copyWithin(0, 3); // result ==> [4, 5, 3, 4, 5]  (copia do index 3 para o 0)
@@ -795,12 +838,16 @@ Array.of(7); // result ==> [7]
 // fill([]) numa matriz - // serve para criar uma grid vazia sem que todas as rows sejam a mesma.
 {
   const bad = new Array(2).fill([]); // o MESMO array nas 2 posições
+  // bad ==> [[], []]
   bad[0].push("x");
+  // bad ==> [["x"], ["x"]]
   bad; // result ==> [["x"], ["x"]]  (⚠ a mesma row duas vezes)
   bad[0] === bad[1]; // result ==> true
 
   const good = Array.from({ length: 2 }, () => []); // uma row nova de cada vez
+  // good ==> [[], []]
   good[0].push("x");
+  // good ==> [["x"], []]
   good; // result ==> [["x"], []]
   good[1].length; // result ==> 0
 }
@@ -932,6 +979,8 @@ Array.of(7); // result ==> [7]
   });
   ret; // result ==> undefined  (forEach não devolve nada)
   seen; // result ==> ["tiger"]
+  /* "snake" → return, não guarda
+     "tiger" → seen ["tiger"] */
 }
 // nota: não tem break. Para parar a meio, usa for...of com break (§6) ou some/find.
 // nota2: keys(), values() e entries() dão iterators para usar com for...of (§6).
@@ -1004,9 +1053,13 @@ Array.of(7); // result ==> [7]
 // criar, alterar e apagar keys - // serve para guardar os dados de uma coisa (um carro, um utilizador) por nome de property.
 {
   const car = { brand: "VW", year: 2010 };
+  // car ==> { brand: "VW", year: 2010 }
   car.color = "blue"; // key nova: cria
+  // car ==> { brand: "VW", year: 2010, color: "blue" }
   car.year = 2012; // key que já existe: substitui
+  // car ==> { brand: "VW", year: 2012, color: "blue" }
   delete car.color; // apaga
+  // car ==> { brand: "VW", year: 2012 }
   car; // result ==> { brand: "VW", year: 2012 }
   const field = "brand";
   car[field]; // result ==> "VW"  ([ ] quando a key está numa variable)
@@ -1087,15 +1140,20 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 // Object.assign() e Object.freeze() - // serve para juntar objects (assign) e proteger uma configuração contra alterações (freeze).
 {
   const target = { a: 1 };
+  // target ==> { a: 1 }
   Object.assign(target, { b: 2 }); // muda o target
+  // target ==> { a: 1, b: 2 }
   target; // result ==> { a: 1, b: 2 }
 
   const frozen = Object.freeze({ a: 1, inner: { b: 1 } });
+  // frozen ==> { a: 1, inner: { b: 1 } }
   frozen.inner.b = 2; // ⚠ funciona: o object de dentro não está congelado
+  // frozen ==> { a: 1, inner: { b: 2 } }
   frozen.inner.b; // result ==> 2
   assert.throws(() => {
     frozen.a = 2;
   }, TypeError); // 1.º nível bloqueado (TypeError em strict mode)
+  // frozen ==> { a: 1, inner: { b: 2 } }  (o a continua 1)
 }
 // nota: { ...a, ...b } cria um object novo; assign(a, b) muda o a.
 // nota2: freeze só bloqueia o 1.º nível. Object.freeze([1, 2]).push(3) dá TypeError.
@@ -1216,13 +1274,27 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 // Map.set() - // serve para guardar o saldo de cada pessoa pelo nome.
 {
   const balances = new Map();
+  // balances ==> {}
+
   balances.set("ana", 10);
+  // balances ==> { ana: 10 }
+
   balances.set("bruno", 30);
-  balances.set("ana", 25); // a key já existe: substitui o value
-  balances.size;       // result ==> 2
+  // balances ==> { ana: 10, bruno: 30 }
+
+  balances.set("ana", 25); // a key "ana" já existe: substitui o 10
+  // balances ==> { ana: 25, bruno: 30 }
+
+  balances.size; // result ==> 2
+  // size = quantas keys ("ana", "bruno") ==> 2; não olha para os values
+
   balances.get("ana"); // result ==> 25  (não 35: o Map não soma sozinho)
-  balances.set("bruno", 5);
-  balances.get("bruno"); // result ==> 5  (o 30 foi substituído)
+
+  balances.set("bruno", 5); // a key "bruno" já existe: substitui o 30
+  // balances ==> { ana: 25, bruno: 5 }
+
+  balances.get("bruno"); // result ==> 5
+  balances.size;         // result ==> 2  (continua 2: nenhuma key nova)
 }
 // nota: push(x) acrescenta sempre um elemento novo. set(key, value) substitui se a key já existe.
 
@@ -1231,11 +1303,16 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 {
   const transactions = [["ana", 10], ["bruno", 30], ["ana", 15]];
   const totals = new Map();
+  // totals ==> {}
   for (const [account, amount] of transactions) {
     const previous = totals.get(account) ?? 0; // 1. ler (0 se a conta ainda não existe)
     const next = previous + amount; //            2. somar
     totals.set(account, next); //                 3. guardar (substitui o anterior)
   }
+  /* volta 1: "ana"    0 + 10 = 10 → totals { ana: 10 }
+     volta 2: "bruno"  0 + 30 = 30 → totals { ana: 10, bruno: 30 }
+     volta 3: "ana"   10 + 15 = 25 → totals { ana: 25, bruno: 30 } */
+  // totals ==> { ana: 25, bruno: 30 }
   totals.get("ana"); // result ==> 25  (10 + 15)
   totals.get("bruno"); // result ==> 30
 }
@@ -1246,16 +1323,21 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 // Map: get, has, delete, keys - // serve para consultar contagens (letra → vezes) sem estragar nada.
 {
   const counts = new Map([["a", 1]]);
+  // counts ==> { a: 1 }
   counts.set("b", 2).set("c", 3); // set() devolve o próprio Map, dá para encadear
+  // counts ==> { a: 1, b: 2, c: 3 }
   const objKey = { id: 1 };
   counts.set(objKey, "object as key");
+  // counts ==> [["a", 1], ["b", 2], ["c", 3], [objKey, "object as key"]]  (key não-string: escrito como pares)
   counts.get("a"); // result ==> 1
   counts.get("z"); // result ==> undefined  (key que não existe, sem erro)
   counts.get("z") ?? 0; // result ==> 0
   counts.has("b"); // result ==> true  (só pergunta, não lê o value)
   counts.delete("c"); // result ==> true  (false se não existia)
+  // counts ==> [["a", 1], ["b", 2], [objKey, "object as key"]]
   counts.get(objKey); // result ==> "object as key"
   counts.size; // result ==> 3  (a, b e objKey)
+  // size = quantas keys ("a", "b", objKey) ==> 3; não olha para os values
   [...counts.keys()].slice(0, 2); // result ==> ["a", "b"]  (ordem de inserção)
 }
 // nota: num {} a key vira string ("[object Object]"). O Map guarda o object tal como é.
@@ -1275,8 +1357,11 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 // Set - // serve para guardar values únicos: saber "já vi isto?" depressa, ou tirar repetidos de um array.
 {
   const seen = new Set([1, 2, 2, 3]);
+  // seen ==> [1, 2, 3]  (o 2 repetido fica só uma vez)
   seen.add(3); // já existe: ignorado
+  // seen ==> [1, 2, 3]
   seen.size; // result ==> 3  (o 2 repetido fica só uma vez)
+  // size = quantos values diferentes (1, 2, 3) ==> 3
   seen.has(2); // result ==> true
   [...new Set([3, 1, 3, 2, 1])]; // result ==> [3, 1, 2]  (tirar repetidos, mantém a ordem)
   new Set([[1], [1]]).size; // result ==> 2  (dois arrays diferentes, mesmo conteúdo)
@@ -1316,14 +1401,22 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
 {
   const book = { author: "Charlotte Bronte", tags: ["romance"] };
   const shallow = { ...book };
+  // shallow ==> { author: "Charlotte Bronte", tags: ["romance"] }
   shallow.author = "Emily";
+  // shallow ==> { author: "Emily", tags: ["romance"] }
+  // book ==> { author: "Charlotte Bronte", tags: ["romance"] }
   shallow.tags.push("classic");
+  // shallow ==> { author: "Emily", tags: ["romance", "classic"] }
+  // book ==> { author: "Charlotte Bronte", tags: ["romance", "classic"] }  (o mesmo array tags)
   shallow === book; // result ==> false
   book.author; // result ==> "Charlotte Bronte"  (1.º nível: separado)
   book.tags; // result ==> ["romance", "classic"]  (o array de dentro é partilhado)
   const a = [[1]];
   const b = [...a];
+  // b ==> [[1]]
   b[0].push(2);
+  // b ==> [[1, 2]]
+  // a ==> [[1, 2]]
   a[0]; // result ==> [1, 2]  (b é novo, mas b[0] e a[0] são o mesmo array)
 }
 // nota: b = a não copia nada, é o mesmo object com dois nomes. {...a} é outro object, mas só copia o 1.º nível.
@@ -1335,6 +1428,8 @@ Object.keys({ z: 0, 10: 0, 5: 0 }); // result ==> ["5", "10", "z"]
   const original = { d: new Date(0), tags: ["a"], m: new Map([[1, 2]]) };
   const deep = structuredClone(original);
   deep.tags.push("b");
+  // deep ==> { d: new Date(0), tags: ["a", "b"], m: new Map([[1, 2]]) }
+  // original ==> { d: new Date(0), tags: ["a"], m: new Map([[1, 2]]) }
   original.tags; // result ==> ["a"]
   deep.d instanceof Date; // result ==> true
   deep.m.get(1); // result ==> 2
@@ -1615,12 +1710,15 @@ athleteRui.checkSecret("1234"); // result ==> true  (o #secret foi criado pelo c
   const steps = [];
   try {
     steps.push("try");
+    // steps ==> ["try"]
     readAge("abc");
     steps.push("never gets here");
   } catch (err) {
     steps.push(`catch ${err.name}`); // err.name, err.message, err.stack
+    // steps ==> ["try", "catch TypeError"]
   } finally {
     steps.push("finally");
+    // steps ==> ["try", "catch TypeError", "finally"]
   }
   // o throw salta logo para o catch, o resto do try não corre; o finally corre sempre
   steps; // result ==> ["try", "catch TypeError", "finally"]
@@ -1657,7 +1755,9 @@ athleteRui.checkSecret("1234"); // result ==> true  (o #secret foi criado pelo c
 // catch sem variable e finally depois de return - // serve para ignorar o erro quando não preciso dele, e limpar mesmo quando a function já devolveu.
 {
   let failed = false;
+  // failed ==> false
   try { null.x; } catch { failed = true; }  // catch { } dispensa o (err)
+  // failed ==> true
   const log = [];
   const withFinally = () => { try { return "try"; } finally { log.push("finally ran"); } };
   failed; // result ==> true
@@ -1836,6 +1936,7 @@ async function main() {
     } catch (e) {
       message = e.message;
     }
+    // message ==> "exploded"
     message; // result ==> "exploded"
     await assert.rejects(explode(), /exploded/);
   }
@@ -1906,10 +2007,12 @@ async function main() {
   {
     const log = [];
     log.push("sync 1");
+    // log ==> ["sync 1"]
     setTimeout(() => log.push("setTimeout"), 0); // macrotask
     Promise.resolve().then(() => log.push("then")); // microtask
     queueMicrotask(() => log.push("queueMicrotask")); // microtask
     log.push("sync 2");
+    // log ==> ["sync 1", "sync 2"]  (os callbacks ainda não correram)
     await sleep(5); // dá tempo ao setTimeout
     log; // result ==> ["sync 1", "sync 2", "then", "queueMicrotask", "setTimeout"]
     /* sync 1            <- 1.º: o código síncrono todo
@@ -1931,11 +2034,16 @@ async function main() {
       q.push("D"); // depois do await, vira microtask
     };
     q.push("A");
+    // q ==> ["A"]
     setTimeout(() => q.push("F"), 0);
+    // q ==> ["A"]  (o F só entra depois)
     task();
+    // q ==> ["A", "B"]  (a task correu até ao await)
     Promise.resolve().then(() => q.push("E"));
     q.push("C");
+    // q ==> ["A", "B", "C"]
     await sleep(5);
+    // q ==> ["A", "B", "C", "D", "E", "F"]
     q.join(""); // result ==> "ABCDEF"
     /* A    <- síncrono
        B    <- task() corre até ao await
@@ -1956,6 +2064,7 @@ async function main() {
     const cancelledId = setTimeout(() => ran.push("never"), 5);
     clearTimeout(cancelledId); // o id serve para cancelar
     await sleep(10);
+    // ran ==> []
 
     let tick = 0;
     await new Promise((resolve) => {
@@ -1969,6 +2078,9 @@ async function main() {
     });
     ran; // result ==> []  (cancelado, nunca correu)
     tick; // result ==> 3
+    /* 5ms  → tick 1
+       10ms → tick 2
+       15ms → tick 3 → clearInterval, resolve */
   }
   // nota: setTimeout corre UMA vez; setInterval repete até clearInterval. ms é uma espera mínima, não exata.
   // nota2: sem o clearInterval o programa nunca acabava, porque o interval mantém o Node vivo.
@@ -1997,7 +2109,9 @@ async function main() {
     search("t");
     search("ti");
     search("tia");
+    // calls ==> []  (ainda nenhum timer acabou)
     await sleep(30);
+    // calls ==> ["tia"]
     calls; // result ==> ["tia"]  (só a última chegou ao fim)
   }
   // nota: com um sleep(20) entre "t" e "ti", ficava ["t", "tia"]. O "t" teve 10ms de pausa e correu.

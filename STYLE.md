@@ -21,6 +21,8 @@ expressao; // result ==> valor
 - Não há secções com etiqueta, como "Para que serve", "Regra essencial", "Confusão possível", "Pergunta" ou "Resposta".
 - O exemplo usa dados reais e pequenos. Primeiro o código, depois o resultado.
 - Cada `// result ==> valor` é verdadeiro e verificado por `node check-results.js`.
+- Estado depois de cada passo: a seguir a cada linha que muda uma variável (`set`, `push`, `pop`, `delete`, `=`, `++`, `sort`…), uma linha `// nomeDaVariavel ==> valor` com o valor completo nesse momento. Não presumo que se adivinha o que mudou. Um Map escreve-se como objeto (`// balances ==> { ana: 10 }`) e um Set como array. `node check-results.js` verifica estas linhas. Nunca as ponho dentro de loops ou funções: aí uso o traço `/* */`.
+- Propriedades como `size` ou `length` levam sempre a explicação do que contam: `// size = quantas keys; não olha para os values`.
 - Loops e `console.log`: mostra o que aparece no ecrã, linha a linha, num `/* */` a seguir a `// result ==>`.
 - Sintaxe nova: escreve os nomes das partes por cima do código, como fiz no for:
   ```js

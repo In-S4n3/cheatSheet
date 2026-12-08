@@ -66,7 +66,9 @@
 {
   const word = "abc";
   const letters = word.split(""); // ou [...word]
+  // letters ==> ["a", "b", "c"]
   letters[0] = "x";
+  // letters ==> ["x", "b", "c"]
   letters.join(""); // result ==> "xbc"
   letters.join(); // result ==> "x,b,c"
   word; // result ==> "abc"
@@ -91,17 +93,25 @@
 {
   // passo 1 — esqueleto: o value inicial, o loop e o resultado
   let smallest = Infinity;
+  // smallest ==> Infinity
   for (const number of [5, 3, 8]) {
     // passo 2 — guardar o menor visto até agora
     smallest = Math.min(smallest, number);
   }
   smallest; // result ==> 3
+  /* number 5: smallest = Math.min(Infinity, 5) = 5
+     number 3: smallest = Math.min(5, 3)        = 3
+     number 8: smallest = Math.min(3, 8)        = 3 */
 
   let biggest = -Infinity;
+  // biggest ==> -Infinity
   for (const number of [5, 3, 8]) {
     biggest = Math.max(biggest, number);
   }
   biggest; // result ==> 8
+  /* number 5: biggest = 5
+     number 3: biggest = 5
+     number 8: biggest = 8 */
 }
 // nota: o mínimo começa em Infinity e o máximo em -Infinity. Com 0, o mínimo de [5, 3, 8] ficaria 0, que nem está no array.
 // nota2: ver Infinity e Math.min em 01 §8, for...of em 01 §6.
@@ -110,12 +120,15 @@
 // Array.from() - // serve para criar uma grid 2 × 3 de zeros para dynamic programming.
 {
   const matrix = Array.from({ length: 2 }, () => new Array(3).fill(0));
+  // matrix ==> [[0, 0, 0], [0, 0, 0]]
   matrix[0][0] = 1;
   matrix; // result ==> [[1, 0, 0], [0, 0, 0]]
   matrix[1][2] = 5;
+  // matrix ==> [[1, 0, 0], [0, 0, 5]]
   matrix[0][2]; // result ==> 0
 
   const bad = new Array(2).fill([]);
+  // bad ==> [[], []]
   bad[0].push(1);
   bad; // result ==> [[1], [1]]
   bad[0] === bad[1]; // result ==> true
@@ -153,7 +166,9 @@
 
   // passo 1 — esqueleto: o número, a soma e o loop
   let number = 1234;
+  // number ==> 1234
   let digitSum = 0;
+  // digitSum ==> 0
   while (number > 0) {
     // passo 2 — ler o último dígito
     const lastDigit = number % 10;
@@ -162,6 +177,11 @@
     number = Math.floor(number / 10);
   }
   digitSum; // result ==> 10
+  /* lastDigit 4 → digitSum 4,  number 123
+     lastDigit 3 → digitSum 7,  number 12
+     lastDigit 2 → digitSum 9,  number 1
+     lastDigit 1 → digitSum 10, number 0     <- 0 > 0 é false, o while pára */
+  // number ==> 0
   907 % 10; // result ==> 7
   Math.floor(907 / 10); // result ==> 90
 }
@@ -191,7 +211,15 @@ function count(items) {
   count("banana").get("a"); // result ==> 3
   count("banana").get("n"); // result ==> 2
   count("banana").size; // result ==> 3
+  // size = quantas keys diferentes ("b", "a", "n") ==> 3; não soma as contagens (3 + 2 + 1)
   count("banana").get("z"); // result ==> undefined
+  /* count("banana"), freq depois de cada letra:
+     item "b": freq = { b: 1 }
+     item "a": freq = { b: 1, a: 1 }
+     item "n": freq = { b: 1, a: 1, n: 1 }
+     item "a": freq = { b: 1, a: 2, n: 1 }
+     item "n": freq = { b: 1, a: 2, n: 2 }
+     item "a": freq = { b: 1, a: 3, n: 2 } */
 }
 // nota: o Map não soma sozinho: lê o anterior, soma 1 e guarda com set(). Cada get/set é O(1). Versão curta: freq.set(item, (freq.get(item) ?? 0) + 1).
 // nota2: o Map aceita qualquer tipo de key e tem .size; num object {} as keys viram string. Ver 01 §14.
@@ -218,6 +246,10 @@ function count(items) {
   twoSum([2, 7, 11, 15], 9); // result ==> [0, 1]
   twoSum([3, 3], 6); // result ==> [0, 1]
   twoSum([3, 2, 4], 6); // result ==> [1, 2]
+  /* twoSum([3, 2, 4], 6), seen como pares [key, value]:
+     index 0: needed 3, seen não tem 3 → set(3, 0) → seen = [[3, 0]]
+     index 1: needed 4, seen não tem 4 → set(2, 1) → seen = [[3, 0], [2, 1]]
+     index 2: needed 2, seen tem 2 (index 1) → return [1, 2] */
 }
 // nota: a key é o VALUE (é por ele que procuramos) e o index é o que se guarda. Guardar só depois evita usar o mesmo número duas vezes.
 // nota2: em [3, 2, 4] com target 6: em index 0 o Map está vazio; em index 2 precisa de 2, que está no index 1.
@@ -234,6 +266,10 @@ function count(items) {
   containsDuplicate([1, 2, 3, 1]); // result ==> true
   containsDuplicate([1, 2, 3]); // result ==> false
   containsDuplicate([]); // result ==> false
+  /* containsDuplicate([1, 2, 3, 1]):
+     unique = [1, 2, 3]  (o Set guarda o 1 uma vez só)
+     unique.size 3 !== nums.length 4 → true
+     size = quantos values diferentes no Set; length = quantos elementos no array, repetidos incluídos */
 }
 // nota: Set menor que o array = há repetidos. size é do Set; o array usa length. Versão curta: new Set(nums).size !== nums.length. Ver 01 §14.
 
@@ -264,6 +300,10 @@ function count(items) {
   isAnagram("anagram", "nagaram"); // result ==> true
   isAnagram("rat", "car"); // result ==> false
   isAnagram("aab", "abb"); // result ==> false
+  /* isAnagram("aab", "abb"): length 3 === 3, freq = count("aab") = { a: 2, b: 1 }
+     letter "a": freq = { a: 1, b: 1 }
+     letter "b": freq = { a: 1, b: 0 }
+     letter "b": freq.get("b") === 0 → return false */
 }
 // nota: em "aab" vs "abb", freq começa a → 2, b → 1; o segundo "b" encontra b → 0 e devolve false.
 // nota2: sem o passo 2, "ab" e "abc" teriam de ser comparados letra a letra. Ver 01 §14.
@@ -287,6 +327,10 @@ function count(items) {
   firstUniqChar("leetcode"); // result ==> 0
   firstUniqChar("aabb"); // result ==> -1
   firstUniqChar("abab"); // result ==> -1
+  /* firstUniqChar("aabc"): freq = { a: 2, b: 1, c: 1 }
+     index 0: "a" aparece 2 vezes
+     index 1: "a" aparece 2 vezes
+     index 2: "b" aparece 1 vez → return 2 */
 }
 // nota: a 2.ª passagem é na string, não no Map, porque a resposta tem de seguir a ordem original.
 // nota2: duas passagens: contar tudo, depois procurar pela ordem. Ver 01 §7.
@@ -313,6 +357,10 @@ function count(items) {
     return [...groups.values()];
   }
   groupAnagrams(["eat", "tea", "tan", "nat"]); // result ==> [["eat", "tea"], ["tan", "nat"]]
+  /* word "eat": key "aet" → groups = { aet: ["eat"] }
+     word "tea": key "aet" → groups = { aet: ["eat", "tea"] }
+     word "tan": key "ant" → groups = { aet: ["eat", "tea"], ant: ["tan"] }
+     word "nat": key "ant" → groups = { aet: ["eat", "tea"], ant: ["tan", "nat"] } */
   ["n", "a", "t"].sort().join(""); // result ==> "ant"
 }
 // nota: groups.get(key).push(word) não precisa de set(): o push altera o array que já está guardado no Map. Versão curta da key: [...word].sort().join("").
@@ -349,6 +397,14 @@ function count(items) {
   romanToInt("LVIII"); // result ==> 58
   romanToInt("MCMXCIV"); // result ==> 1994
   romanToInt("XIV"); // result ==> 14
+  /* romanToInt("MCMXCIV"):
+     index 0 "M": current 1000, next 100  → soma     → total 1000
+     index 1 "C": current 100,  next 1000 → subtrai  → total 900
+     index 2 "M": current 1000, next 10   → soma     → total 1900
+     index 3 "X": current 10,   next 100  → subtrai  → total 1890
+     index 4 "C": current 100,  next 1    → soma     → total 1990
+     index 5 "I": current 1,    next 5    → subtrai  → total 1989
+     index 6 "V": current 5,    next 0    → soma     → total 1994 */
 }
 // nota: menor antes de maior → subtrai. O passo 3 existe porque na última letra VALUE.get(s[index + 1]) seria undefined.
 // nota2: em "XIV": X soma 10, I (1 < 5) subtrai 1, V soma 5 → 14. Ver 01 §14.
@@ -376,6 +432,12 @@ function count(items) {
   intToRoman(58); // result ==> "LVIII"
   intToRoman(1994); // result ==> "MCMXCIV"
   intToRoman(44); // result ==> "XLIV"
+  /* intToRoman(58), uma linha por volta do while (1000 … 100 não cabem em 58):
+     value 50 "L": result "L",     num 8
+     value 5  "V": result "LV",    num 3
+     value 1  "I": result "LVI",   num 2
+     value 1  "I": result "LVII",  num 1
+     value 1  "I": result "LVIII", num 0 */
 }
 // nota: guloso: maior que cabe, repete, desce. Sem 900/400/90/40/9/4 na tabela, 4 sairia "IIII" em vez de "IV".
 // nota2: 44 → 40 cabe ("XL"), falta 4; 4 cabe ("IV").
@@ -388,18 +450,26 @@ function count(items) {
   // forma 1 — pontas opostas: left no início, right no fim, aproximam-se até se cruzarem
   const array = [1, 2, 3, 4, 5];
   const pairs = [];
+  // pairs ==> []
   let left = 0;
+  // left ==> 0
   let right = array.length - 1;
+  // right ==> 4  (length = quantos elementos = 5; o último index é 5 - 1)
   while (left < right) {
     pairs.push([array[left], array[right]]);
     left++;
     right--;
   }
   pairs; // result ==> [[1, 5], [2, 4]]
+  /* left 0, right 4: pairs = [[1, 5]]          → left 1, right 3
+     left 1, right 3: pairs = [[1, 5], [2, 4]]  → left 2, right 2
+     left 2, right 2: 2 < 2 é false, o while pára */
 
   // forma 2 — mesmo sentido: read lê tudo, write só avança quando guarda algo
   const numbers = [1, 2, 3, 4];
+  // numbers ==> [1, 2, 3, 4]
   let write = 0;
+  // write ==> 0
   for (let read = 0; read < numbers.length; read++) {
     if (numbers[read] % 2 === 0) {
       numbers[write] = numbers[read];
@@ -407,6 +477,12 @@ function count(items) {
     }
   }
   numbers.slice(0, write); // result ==> [2, 4]
+  /* read 0: 1 é ímpar               → numbers = [1, 2, 3, 4], write 0
+     read 1: 2 é par, numbers[0] = 2 → numbers = [2, 2, 3, 4], write 1
+     read 2: 3 é ímpar               → numbers = [2, 2, 3, 4], write 1
+     read 3: 4 é par, numbers[1] = 4 → numbers = [2, 4, 3, 4], write 2 */
+  // numbers ==> [2, 4, 3, 4]  (depois do index write - 1 fica lixo)
+  // write ==> 2
 }
 // nota: while (left < right) deixa o elemento do meio em paz (o 3 nunca aparece). <= é da binary search (§6). Num array de 4 elementos corre 2 vezes: (0, 3) e (1, 2).
 // nota2: pontas opostas fecham (palíndromo, inverter); read/write andam juntos (remover repetidos, zeros).
@@ -434,6 +510,11 @@ function count(items) {
   isPalindrome("A man, a plan, a canal: Panama"); // result ==> true
   isPalindrome("race a car"); // result ==> false
   isPalindrome(".,"); // result ==> true
+  /* isPalindrome("race a car"): clean = "raceacar"
+     left 0, right 7: "r" === "r" → left 1, right 6
+     left 1, right 6: "a" === "a" → left 2, right 5
+     left 2, right 5: "c" === "c" → left 3, right 4
+     left 3, right 4: "e" !== "a" → return false */
 }
 // nota: "race a car" → clean = "raceacar"; em left = 2, right = 5 compara "c" com "c"; em left = 3, right = 4 compara "e" com "a" e devolve false.
 // nota2: ".,"  fica "" e o while nem corre. Versão curta da limpeza: s.toLowerCase().replace(/[^a-z0-9]/g, ""). Ver 01 §7 e §22.
@@ -457,8 +538,12 @@ function count(items) {
     return chars;
   }
   const letters = ["h", "e", "l", "l", "o"];
+  // letters ==> ["h", "e", "l", "l", "o"]
   reverseString(letters);
   letters; // result ==> ["o", "l", "l", "e", "h"]
+  /* left 0, right 4: troca "h" e "o" → chars = ["o", "e", "l", "l", "h"]
+     left 1, right 3: troca "e" e "l" → chars = ["o", "l", "l", "e", "h"]
+     left 2, right 2: 2 < 2 é false, o "l" do meio fica */
   reverseString(["a", "b"]); // result ==> ["b", "a"]
 }
 // nota: reverse() altera o original (aqui serviria); toReversed() cria cópia. Com ["a", "b"] há 1 troca só: depois left = 1, right = 0 e pára.
@@ -483,7 +568,16 @@ function count(items) {
     return write;
   }
   const dups = [0, 0, 1, 1, 1, 2, 2, 3];
+  // dups ==> [0, 0, 1, 1, 1, 2, 2, 3]
   removeDuplicates(dups); // result ==> 4
+  /* read 1: 0 igual ao último escrito         → write 1, nums = [0, 0, 1, 1, 1, 2, 2, 3]
+     read 2: 1 é novo, nums[1] = 1             → write 2, nums = [0, 1, 1, 1, 1, 2, 2, 3]
+     read 3: 1 igual                           → write 2
+     read 4: 1 igual                           → write 2
+     read 5: 2 é novo, nums[2] = 2             → write 3, nums = [0, 1, 2, 1, 1, 2, 2, 3]
+     read 6: 2 igual                           → write 3
+     read 7: 3 é novo, nums[3] = 3             → write 4, nums = [0, 1, 2, 3, 1, 2, 2, 3] */
+  // dups ==> [0, 1, 2, 3, 1, 2, 2, 3]
   dups.slice(0, 4); // result ==> [0, 1, 2, 3]
   removeDuplicates([1, 1, 1]); // result ==> 1
 }
@@ -511,8 +605,16 @@ function count(items) {
     return nums;
   }
   const nums = [0, 1, 0, 3, 12];
+  // nums ==> [0, 1, 0, 3, 12]
   moveZeroes(nums);
   nums; // result ==> [1, 3, 12, 0, 0]
+  /* read 0: é 0, salta                → write 0, nums = [0, 1, 0, 3, 12]
+     read 1: 1, nums[0] = 1            → write 1, nums = [1, 1, 0, 3, 12]
+     read 2: é 0, salta                → write 1
+     read 3: 3, nums[1] = 3            → write 2, nums = [1, 3, 0, 3, 12]
+     read 4: 12, nums[2] = 12          → write 3, nums = [1, 3, 12, 3, 12]
+     while: nums[3] = 0                → write 4, nums = [1, 3, 12, 0, 12]
+     while: nums[4] = 0                → write 5, nums = [1, 3, 12, 0, 0] */
   // antes do while, write vale quantos não-zeros existem
   [0, 1, 0, 3, 12].filter((n) => n !== 0).length; // result ==> 3
 }
@@ -546,8 +648,14 @@ function count(items) {
     return nums1;
   }
   const nums1 = [1, 2, 3, 0, 0, 0];
+  // nums1 ==> [1, 2, 3, 0, 0, 0]
   merge(nums1, 3, [2, 5, 6], 3);
   nums1; // result ==> [1, 2, 2, 3, 5, 6]
+  /* i 2, j 2, k 5: 3 vs 6 → vai o 6 de nums2 → nums1 = [1, 2, 3, 0, 0, 6], j 1, k 4
+     i 2, j 1, k 4: 3 vs 5 → vai o 5 de nums2 → nums1 = [1, 2, 3, 0, 5, 6], j 0, k 3
+     i 2, j 0, k 3: 3 vs 2 → vai o 3 de nums1 → nums1 = [1, 2, 3, 3, 5, 6], i 1, k 2
+     i 1, j 0, k 2: 2 vs 2 → vai o 2 de nums2 → nums1 = [1, 2, 2, 3, 5, 6], j -1, k 1
+     j -1: o while pára */
   nums1[2]; // result ==> 2
 }
 // nota: enche-se de TRÁS para a frente com o maior, por isso nada por ler é apagado. Na 4.ª iteration (i = 1, j = 0, k = 2) vai o 2 de nums2, porque nums1[1] = 2 não é > 2.
@@ -590,6 +698,13 @@ function maxProfit(prices) {
 maxProfit([7, 1, 5, 3, 6, 4]); // result ==> 5  (compra a 1, vende a 6)
 maxProfit([7, 6, 4, 3, 1]); // result ==> 0  (só desce)
 maxProfit([2, 4, 1]); // result ==> 2  (o 1 vem depois e já não tem dia para vender)
+/* maxProfit([7, 1, 5, 3, 6, 4]):
+   price 7: lowest 7, profit 0, best 0
+   price 1: lowest 1, profit 0, best 0
+   price 5: lowest 1, profit 4, best 4
+   price 3: lowest 1, profit 2, best 4
+   price 6: lowest 1, profit 5, best 5
+   price 4: lowest 1, profit 3, best 5 */
 // nota: não há left a encolher, só "o mais barato até agora"; fica aqui porque também varre o array uma vez.
 // nota2: com Math.min e Math.max cada if fica numa linha: lowest = Math.min(lowest, price).
 
@@ -617,6 +732,10 @@ function maxSumK(nums, k) {
 }
 maxSumK([1, 12, -5, -6, 50, 3], 4); // result ==> 51  (12 - 5 - 6 + 50)
 maxSumK([1, 2, 3], 2); // result ==> 5  (1 + 2 = 3, depois 3 + 3 - 1 = 5)
+/* maxSumK([1, 12, -5, -6, 50, 3], 4):
+   primeira window (indexes 0 a 3): sum 1 + 12 - 5 - 6 = 2, best 2
+   i 4: entra 50, sai 1  → sum 51, best 51
+   i 5: entra 3,  sai 12 → sum 42, best 51 */
 // nota: não somar tudo outra vez; entra um, sai um. nums[i - k] sai; nums[i - k + 1] ainda está dentro.
 
 //--------------------------------------------------------------------
@@ -646,6 +765,12 @@ lengthOfLongestSubstring("abcabcbb"); // result ==> 3  ("abc")
 lengthOfLongestSubstring(""); // result ==> 0
 lengthOfLongestSubstring("bbbb"); // result ==> 1  (cada "b" novo obriga a tirar o anterior)
 lengthOfLongestSubstring("abba"); // result ==> 2  (com "if" em vez de "while" daria 3)
+/* lengthOfLongestSubstring("abba"), inWindow escrito como array:
+   right 0 "a": add             → inWindow ["a"],      left 0, size 1, best 1
+   right 1 "b": add             → inWindow ["a", "b"], left 0, size 2, best 2
+   right 2 "b": já está; delete "a" → ["b"], left 1; delete "b" → [], left 2
+                add             → inWindow ["b"],      left 2, size 1, best 2
+   right 3 "a": add             → inWindow ["b", "a"], left 2, size 2, best 2 */
 // nota: tem de ser while, não if - em "abba" é preciso tirar várias letras até sair a repetida.
 // nota2: compacto: while (inWindow.has(s[right])) inWindow.delete(s[left++]);
 
@@ -668,6 +793,12 @@ const P = prefixSums([1, 2, 3, 4]);
 P; // result ==> [0, 1, 3, 6, 10]
 P[3] - P[1]; // result ==> 5  (soma dos indexes 1 a 2: 2 + 3)
 P[4] - P[0]; // result ==> 10  (soma dos indexes 0 a 3)
+/* prefixSums([1, 2, 3, 4]):
+   n 1: last 0 → p = [0, 1]
+   n 2: last 1 → p = [0, 1, 3]
+   n 3: last 3 → p = [0, 1, 3, 6]
+   n 4: last 6 → p = [0, 1, 3, 6, 10]
+   p.length = quantos elementos = 5, um a mais do que nums por causa do 0 à frente */
 // nota: por causa do 0 à frente, a soma de l a r é P[r + 1] - P[l], não P[r] - P[l].
 // nota2: compacto: p.push(p.at(-1) + n).
 
@@ -682,6 +813,9 @@ function runningSum(nums) {
 }
 runningSum([1, 2, 3, 4]); // result ==> [1, 3, 6, 10]
 runningSum([5]); // result ==> [5]  (prefixSums dá [0, 5] e slice(1) tira o 0)
+/* runningSum([1, 2, 3, 4]):
+   withZero    = [0, 1, 3, 6, 10]
+   withoutZero = [1, 3, 6, 10] */
 // nota: slice(1) devolve uma cópia a partir do index 1; splice(1) cortaria o array original.
 
 //--------------------------------------------------------------------
@@ -709,6 +843,15 @@ function maxSubArray(nums) {
 maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]); // result ==> 6  (4 - 1 + 2 + 1)
 maxSubArray([-3, -1]); // result ==> -1
 maxSubArray([2, -1, 2]); // result ==> 3  (continuar compensa: 2, depois 1, depois 3)
+/* maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]): começa current -2, best -2
+   i 1 (1):  current -2 não ajuda, recomeça  → current 1, best 1
+   i 2 (-3): 1 + (-3) = -2, que é <= 0, recomeça → current -3, best 1
+   i 3 (4):  current -3 não ajuda, recomeça  → current 4, best 4
+   i 4 (-1): 4 + (-1)                        → current 3, best 4
+   i 5 (2):  3 + 2                           → current 5, best 5
+   i 6 (1):  5 + 1                           → current 6, best 6
+   i 7 (-5): 6 + (-5)                        → current 1, best 6
+   i 8 (4):  1 + 4                           → current 5, best 6 */
 // nota: começar com 0 em vez de nums[0] daria 0 num array só de negativos, que não é a soma de nenhum pedaço.
 // nota2: compacto: current = Math.max(nums[i], current + nums[i]).
 
@@ -740,6 +883,11 @@ function binarySearch(nums, target) {
 }
 binarySearch([-1, 0, 3, 5, 9, 12], 9); // result ==> 4
 binarySearch([-1, 0, 3, 5, 9, 12], 2); // result ==> -1  (não existe)
+/* binarySearch([-1, 0, 3, 5, 9, 12], 2):
+   left 0, right 5: mid 2, nums[2] = 3  > 2 → right 1
+   left 0, right 1: mid 0, nums[0] = -1 < 2 → left 1
+   left 1, right 1: mid 1, nums[1] = 0  < 2 → left 2
+   left 2, right 1: 2 <= 1 é false, o while pára → return -1 */
 // nota: usar sempre left <= right com mid ± 1; com < o intervalo de 1 elemento nunca era testado.
 // nota2: com target 9 o while corre 2 vezes: mid = 2 (3 < 9, left = 3), depois mid = 4 (achou).
 
@@ -770,6 +918,10 @@ function searchInsert(nums, target) {
 searchInsert([1, 3, 5, 6], 2); // result ==> 1  (entre o 1 e o 3)
 searchInsert([1, 3, 5, 6], 7); // result ==> 4  (no fim)
 searchInsert([1, 3, 5, 6], 0); // result ==> 0  (tudo é maior; right desce a -1 e left fica em 0)
+/* searchInsert([1, 3, 5, 6], 2):
+   left 0, right 3: mid 1, nums[1] = 3 > 2 → right 0
+   left 0, right 0: mid 0, nums[0] = 1 < 2 → left 1
+   left 1, right 0: o while pára → return 1 */
 // nota: no fim right = left - 1; right aponta para o último menor, left para onde o target entra.
 
 // §7 ── STACK ──────────
@@ -777,9 +929,14 @@ searchInsert([1, 3, 5, 6], 0); // result ==> 0  (tudo é maior; right desce a -1
 //--------------------------------------------------------------------
 // Stack - // serve para parênteses, desfazer e tudo onde "o último a entrar é o primeiro a sair".
 const st = [];
+// st ==> []
 st.push(1); // result ==> 1  (push devolve o novo length)
+// st ==> [1]
+// length = quantos elementos estão na stack ==> 1; não é o value que entrou
 st.push(2); // result ==> 2
+// st ==> [1, 2]
 st.at(-1); // result ==> 2  (espreita o topo, não tira)
+// st ==> [1, 2]  (at não muda nada)
 st.pop(); // result ==> 2
 st; // result ==> [1]
 [].pop(); // result ==> undefined  (stack vazia não tem topo e não dá erro)
@@ -812,6 +969,10 @@ isValid("()[]{}"); // result ==> true
 isValid("([)]"); // result ==> false  (ordem errada: ")" encontra "[" no topo)
 isValid("(("); // result ==> false  (sobrou abertura sem fecho)
 isValid(")"); // result ==> false  (pop() da stack vazia dá undefined, que não é "(")
+/* isValid("([)]"):
+   ch "(": abertura, push → stack ["("]
+   ch "[": abertura, push → stack ["(", "["]
+   ch ")": fecho, pop dá "[" → stack ["("]; "[" não é "(" → return false */
 // nota: "ch in pair" pergunta se a KEY existe; aqui só os fechos são keys.
 // nota2: uma queue com push() + shift() funciona, mas shift() é O(n); se der Time Limit, andar com um index.
 
@@ -845,6 +1006,11 @@ function toArray(head) {
 }
 toArray(toList([1, 2, 3])); // result ==> [1, 2, 3]
 toList([7]).next; // result ==> null  (o único node é também o último)
+/* toList([1, 2, 3]), do fim para o início:
+   i 2: list = 3 → null
+   i 1: list = 2 → 3 → null
+   i 0: list = 1 → 2 → 3 → null
+   toArray volta a ler: out [1], depois [1, 2], depois [1, 2, 3]; node fica null e o while pára */
 // nota: cada node tem val e next (null no último). Perder a referência ao resto é perder o resto - desenhar as setas primeiro.
 // nota2: compacto: arr.reduceRight((next, val) => new ListNode(val, next), null); reduceRight começa no fim, que é o que a linked list precisa.
 
@@ -868,6 +1034,11 @@ function reverseList(head) {
 }
 toArray(reverseList(toList([1, 2, 3]))); // result ==> [3, 2, 1]
 reverseList(null); // result ==> null  (o while não corre e devolve prev)
+/* reverseList(1 → 2 → 3):
+   current 1: next = 2 → 3;  1.next = null → prev = 1 → null,         current = 2
+   current 2: next = 3;      2.next = 1    → prev = 2 → 1 → null,     current = 3
+   current 3: next = null;   3.next = 2    → prev = 3 → 2 → 1 → null, current = null
+   current é null: o while pára → return prev */
 // nota: no fim current é null; devolver prev, não current.
 
 //--------------------------------------------------------------------
@@ -902,6 +1073,13 @@ function mergeTwoLists(first, second) {
 }
 toArray(mergeTwoLists(toList([1, 2, 4]), toList([1, 3, 4]))); // result ==> [1, 1, 2, 3, 4, 4]
 toArray(mergeTwoLists(null, toList([5]))); // result ==> [5]  (o while não corre; sobra só o segundo)
+/* mergeTwoLists([1, 2, 4], [1, 3, 4]), resposta depois do dummy:
+   first 1, second 1: 1 <= 1, liga o first  → 1,                 first = 2 → 4
+   first 2, second 1: liga o second         → 1, 1,              second = 3 → 4
+   first 2, second 3: liga o first          → 1, 1, 2,           first = 4
+   first 4, second 3: liga o second         → 1, 1, 2, 3,        second = 4
+   first 4, second 4: 4 <= 4, liga o first  → 1, 1, 2, 3, 4,     first = null
+   first é null: o while pára; passo 5 pendura o second → 1, 1, 2, 3, 4, 4 */
 // nota: o dummy evita o caso especial "a linked list nova ainda está vazia"; devolver dummy.next, não dummy.
 // nota2: compacto: tail.next = first ?? second pendura o resto sem os dois if.
 
@@ -922,6 +1100,11 @@ function middleNode(head) {
 }
 middleNode(toList([1, 2, 3, 4, 5])).val; // result ==> 3
 middleNode(toList([1, 2, 3, 4])).val; // result ==> 3  (com número par fica o segundo do meio)
+/* middleNode(1 → 2 → 3 → 4 → 5), o val de cada um:
+   início:  slow 1, fast 1
+   volta 1: slow 2, fast 3
+   volta 2: slow 3, fast 5
+   fast.next é null: o while pára → return o node 3 */
 // nota: a condição precisa dos dois, fast e fast.next; fast.next.next rebenta se um deles for null.
 
 //--------------------------------------------------------------------
@@ -946,6 +1129,11 @@ cycle.next.next.next = cycle; // o 3 aponta de volta para o 1
 hasCycle(cycle); // result ==> true
 hasCycle(toList([1, 2])); // result ==> false
 hasCycle(null); // result ==> false  (fast é null, o while não corre)
+/* hasCycle(1 → 2 → 3 → volta ao 1), o val de cada um:
+   início:  slow 1, fast 1
+   volta 1: slow 2, fast 3
+   volta 2: slow 3, fast 2   (3 → 1 → 2)
+   volta 3: slow 1, fast 1   (2 → 3 → 1) → o mesmo node: return true */
 // nota: slow === fast compara o NODE (a referência), não o value; dois nodes com val 1 diferentes não contam.
 
 // §9 ── BINARY TREES ──────────
@@ -987,6 +1175,12 @@ function maxDepth(node) {
 maxDepth(tree); // result ==> 3
 maxDepth(new TreeNode(1, new TreeNode(2))); // result ==> 2  (o node 2 dá 1, o lado direito dá 0)
 maxDepth(new TreeNode(1)); // result ==> 1  (conta nodes, não edges)
+/* maxDepth(tree), pela ordem em que cada call acaba:
+   node 9:  left 0, right 0 → 1
+   node 15: left 0, right 0 → 1
+   node 7:  left 0, right 0 → 1
+   node 20: left 1, right 1 → 2
+   node 3:  left 1, right 2 → 3 */
 // nota: compacto: const maxDepth = (node) => (node ? 1 + Math.max(maxDepth(node.left), maxDepth(node.right)) : 0);
 
 //--------------------------------------------------------------------
@@ -1009,6 +1203,11 @@ const small = new TreeNode(1, new TreeNode(2), new TreeNode(3));
 invertTree(small);
 small.left.val; // result ==> 3
 small.val; // result ==> 1  (a root não muda de value; só os children trocam)
+/* invertTree(small), small = 1 com left 2 e right 3:
+   node 2: leaf, devolve 2
+   node 3: leaf, devolve 3
+   node 1: left = 3, right = 2
+   small fica 1 com left 3 e right 2 */
 // nota: node.left = invertTree(node.right) seguido de node.right = invertTree(node.left) está ERRADO - o segundo já lê o left novo. Guardar primeiro.
 // nota2: compacto: [node.left, node.right] = [invertTree(node.right), invertTree(node.left)].
 
@@ -1036,6 +1235,11 @@ function isSameTree(p, q) {
 isSameTree(invertTree(invertTree(tree)), tree); // result ==> true  (inverter duas vezes devolve a original)
 isSameTree(new TreeNode(1), new TreeNode(1)); // result ==> true  (values iguais e os quatro children são null)
 isSameTree(null, new TreeNode(1)); // result ==> false
+/* isSameTree(new TreeNode(1), new TreeNode(1)):
+   p 1, q 1: nenhum é null, val 1 === 1
+     left:  p null, q null → true
+     right: p null, q null → true
+   true && true → true */
 // nota: p === q em nodes compara referências; aqui só se usava quando pelo menos um era null, por isso os if explícitos.
 
 //--------------------------------------------------------------------
@@ -1064,6 +1268,12 @@ function hasPathSum(node, target) {
 hasPathSum(tree, 30); // result ==> true  (3 + 20 + 7)
 hasPathSum(tree, 5); // result ==> false
 hasPathSum(tree, 12); // result ==> true  (3 + 9 = 12 e o 9 é leaf)
+/* hasPathSum(tree, 30):
+   node 3:  rest 30 - 3 = 27
+   node 9:  rest 27 - 9 = 18, é leaf, 18 !== 0 → false
+   node 20: rest 27 - 20 = 7
+   node 15: rest 7 - 15 = -8, é leaf → false
+   node 7:  rest 7 - 7 = 0, é leaf → true (sobe até à root) */
 // nota: parar na leaf, não no null - o caminho tem de acabar numa leaf; um null sozinho devolve false.
 
 //--------------------------------------------------------------------
@@ -1093,6 +1303,12 @@ function preorder(node, out = []) {
 }
 inorder(tree); // result ==> [9, 3, 15, 20, 7]
 preorder(tree); // result ==> [3, 9, 20, 15, 7]  (cada node entra antes dos children)
+/* inorder(tree), out depois de cada push:
+   node 9:  out [9]                 (o 3 espera: primeiro o lado esquerdo)
+   node 3:  out [9, 3]
+   node 15: out [9, 3, 15]
+   node 20: out [9, 3, 15, 20]
+   node 7:  out [9, 3, 15, 20, 7] */
 // nota: só muda ONDE está o push: pre = push, left, right · in = left, push, right · post = left, right, push. Inorder numa BST dá os values ordenados.
 // nota2: out = [] por omissão cria um array novo em cada call SEM out; as recursive calls passam o mesmo out.
 
@@ -1128,6 +1344,11 @@ function levelOrder(root) {
 levelOrder(tree); // result ==> [[3], [9, 20], [15, 7]]
 levelOrder(new TreeNode(1, null, new TreeNode(2))); // result ==> [[1], [2]]  (o node 1 só tem right child)
 levelOrder(null); // result ==> []
+/* levelOrder(tree), uma linha por volta do while (queue com os val):
+   size 1: level [3],      queue [9, 20], levels [[3]]
+   size 2: level [9, 20],  queue [15, 7], levels [[3], [9, 20]]
+   size 2: level [15, 7],  queue [],      levels [[3], [9, 20], [15, 7]]
+   queue.length = quantos nodes ainda esperam visita; 0 → o while pára */
 // nota: size fica fixo no level atual; queue.length cresce enquanto se juntam children. É medium, mas muitos easy usam isto.
 // nota2: shift() é O(n); com um index que avança fica O(1).
 
@@ -1146,6 +1367,12 @@ function singleNumber(nums) {
 }
 singleNumber([4, 1, 2, 1, 2]); // result ==> 4  (acc: 4, 5, 7, 6, 4)
 singleNumber([7, 3, 7]); // result ==> 3  (7 ^ 7 = 0 e 0 ^ 3 = 3; a ordem não importa)
+/* singleNumber([4, 1, 2, 1, 2]), acc em decimal e em bits:
+   n 4: acc 0 ^ 4 = 4  (100)
+   n 1: acc 4 ^ 1 = 5  (101)
+   n 2: acc 5 ^ 2 = 7  (111)
+   n 1: acc 7 ^ 1 = 6  (110)
+   n 2: acc 6 ^ 2 = 4  (100) */
 // nota: ^ não é potência em JS, é XOR bit a bit; potência é **.
 // nota2: compacto: nums.reduce((acc, n) => acc ^ n, 0).
 
@@ -1166,6 +1393,11 @@ function missingNumber(nums) {
 }
 missingNumber([3, 0, 1]); // result ==> 2  (6 - 4)
 missingNumber([0, 1]); // result ==> 2  (n = 2, expected = 3, actual = 1)
+/* missingNumber([3, 0, 1]): n 3 (length = quantos números = 3), expected 3 * 4 / 2 = 6
+   num 3: actual 3
+   num 0: actual 3
+   num 1: actual 4
+   return 6 - 4 = 2 */
 // nota: devia menos é.
 
 //--------------------------------------------------------------------
@@ -1191,6 +1423,11 @@ function isPalindromeNumber(x) {
 isPalindromeNumber(121); // result ==> true
 isPalindromeNumber(10); // result ==> false  (01 não é 10: reversed fica 1)
 isPalindromeNumber(-121); // result ==> false
+/* isPalindromeNumber(121): original 121
+   digit 1: reversed 1,   x 12
+   digit 2: reversed 12,  x 1
+   digit 1: reversed 121, x 0
+   121 === 121 → true */
 // nota: comparar com original, não com x - no fim x é 0.
 
 //--------------------------------------------------------------------
@@ -1210,6 +1447,9 @@ isPowerOfTwo(16); // result ==> true  (10000 & 01111 = 0)
 isPowerOfTwo(12); // result ==> false  (1100 & 1011 = 1000)
 isPowerOfTwo(0); // result ==> false  (0 & -1 dá 0, mas n <= 0 falha primeiro)
 7 % 2; // result ==> 1  (ímpar usa % 2, não bits)
+/* isPowerOfTwo(12):
+   n 12 = 1100, n - 1 = 11 = 1011
+   1100 & 1011 = 1000 = 8, não é 0 → false */
 // nota: n & (n - 1) diz "potência de 2"; % 2 diz "par ou ímpar".
 
 //--------------------------------------------------------------------
@@ -1230,6 +1470,11 @@ function climbStairs(n) {
 climbStairs(2); // result ==> 2
 climbStairs(5); // result ==> 8  (1, 2, 3, 5, 8)
 climbStairs(3); // result ==> 3  (1+1+1, 1+2 e 2+1)
+/* climbStairs(5): começa twoBack 1, oneBack 1
+   step 2: current 2 → twoBack 1, oneBack 2
+   step 3: current 3 → twoBack 2, oneBack 3
+   step 4: current 5 → twoBack 3, oneBack 5
+   step 5: current 8 → twoBack 5, oneBack 8 → return 8 */
 // nota: a = b; b = a + b em duas linhas está ERRADO - o segundo já usa o a novo. Guardar current primeiro.
 // nota2: compacto: [a, b] = [b, a + b].
 

@@ -93,6 +93,10 @@ function subarraySum(nums, k) {
 }
 
 subarraySum([1, 2, 3], 3); // result ==> 2  ([1,2] e [3])
+/* seen começa [[0, 1]]   (Map com keys números: escrito como pares [key, value])
+   num 1 | prefix 1 | wanted -2 | total 0 | seen [[0, 1], [1, 1]]
+   num 2 | prefix 3 | wanted 0  | total 1 | seen [[0, 1], [1, 1], [3, 1]]
+   num 3 | prefix 6 | wanted 3  | total 2 | seen [[0, 1], [1, 1], [3, 1], [6, 1]] */
 subarraySum([1, 1, 1], 2); // result ==> 2  ([1,1] duas vezes)
 subarraySum([1, -1, 0], 0); // result ==> 3  (negativos e zero)
 subarraySum([], 0); // result ==> 0
@@ -132,6 +136,10 @@ groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]).map((group) => group.t
 groupAnagrams([""]); // result ==> [[""]]
 groupAnagrams([]); // result ==> []
 groupAnagrams(["ab", "ba", "abc"]).length; // result ==> 2  ("ab" e "ba" têm a key "ab"; "abc" tem a sua)
+// length = quantos grupos (arrays) há; não conta as palavras lá dentro
+/* word "ab"  | key "ab"  | groups { ab: ["ab"] }
+   word "ba"  | key "ab"  | groups { ab: ["ab", "ba"] }
+   word "abc" | key "abc" | groups { ab: ["ab", "ba"], abc: ["abc"] } */
 // nota: o LeetCode aceita qualquer ordem; os exemplos usam toSorted() (uma cópia ordenada) para o resultado ser sempre igual. O(n · L log L), L = tamanho da palavra.
 // nota2: get().push() muda o array que já está no Map, por isso não é preciso voltar a fazer set(). Versão compacta da key: [...word].sort().join("").
 
@@ -169,6 +177,10 @@ longestConsecutive([]); // result ==> 0
 longestConsecutive([1, 2, 0, 1]); // result ==> 3  (repetidos)
 longestConsecutive([-1, -2, 5]); // result ==> 2  (negativos)
 longestConsecutive([5, 6, 8]); // result ==> 2  (5,6; o 8 fica sozinho porque falta o 7)
+/* set [5, 6, 8]
+   num 5 | isStart true  (não há 4) | conta 5, 6 → length 2 | best 2
+   num 6 | isStart false (há o 5)   | não conta             | best 2
+   num 8 | isStart true  (não há 7) | conta 8 → length 1    | best 2 */
 // nota: O(n). O while dentro do for não dá O(n²): cada número só é percorrido pelo while a partir do início da sua sequência. Ordenar primeiro (O(n log n)) também é aceite.
 // nota2: em [100, 4, 200, 1, 3, 2], o 4 tem o 3 no Set, por isso não é início; o 1 não tem o 0, por isso conta 1,2,3,4.
 
@@ -211,6 +223,12 @@ topKFrequent([1, 1, 1, 2, 2, 3], 2).toSorted((a, b) => a - b); // result ==> [1,
 topKFrequent([1], 1); // result ==> [1]
 topKFrequent([-1, -1, 4, 4, 4, 7], 2).toSorted((a, b) => a - b); // result ==> [-1, 4]
 topKFrequent([4, 4, 5], 1); // result ==> [4]  (o 4 está no bucket 2, o 5 no bucket 1; lê-se primeiro o bucket 2)
+/* passo 1: num 4 | freq [[4, 1]]
+            num 4 | freq [[4, 2]]
+            num 5 | freq [[4, 2], [5, 1]]
+   passo 2: buckets [[], [5], [4], []]   (index = frequência)
+   passo 3: count 3 | bucket []  | result []
+            count 2 | bucket [4] | result [4]   → result.length = 1 = k, pára */
 // nota: O(n). Na entrevista também serve [...freq].sort((a, b) => b[1] - a[1]).slice(0, k), em O(n log n).
 // nota2: buckets[count] usa a frequência como index, não o número; por isso o array vai até nums.length.
 
@@ -277,6 +295,12 @@ threeSum([0, 0, 0, 0]); // result ==> [[0, 0, 0]]  (repetidos, um só trio)
 threeSum([0, 1, 1]); // result ==> []
 threeSum([]); // result ==> []
 threeSum([-2, 0, 1, 1, 2]); // result ==> [[-2, 0, 2], [-2, 1, 1]]  (com -2, os pointers acham 0+2 e depois 1+1)
+/* sorted [-2, 0, 1, 1, 2]
+   i 0 (-2) | left 1 (0) | right 4 (2) | sum 0 → guarda; left 2, right 3 | triplets [[-2, 0, 2]]
+   i 0 (-2) | left 2 (1) | right 3 (1) | sum 0 → guarda; left 3, right 2 | triplets [[-2, 0, 2], [-2, 1, 1]]
+   i 1 (0)  | left 2 (1) | right 4 (2) | sum 3 → right--
+   i 1 (0)  | left 2 (1) | right 3 (1) | sum 2 → right--   (left 2 = right 2: acaba)
+   i 2 (1)  | left 3 (1) | right 4 (2) | sum 4 → right--   (i pára em 2: sorted.length - 2 = 3) */
 // nota: O(n²) tempo. Compara com i - 1, não com i + 1: com i + 1 saltavas o 1.º -1 e perdias [-1,-1,2]; com i - 1 usas o 1.º e só saltas os seguintes.
 // nota2: em [-4, -1, -1, 0, 1, 2] com i = 1: acha (-1,-1,2) e (-1,0,1); i = 2 também vale -1, por isso é saltado.
 
@@ -314,6 +338,8 @@ maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]); // result ==> 49  (paredes 8 e 7: largura 
 maxArea([1, 1]); // result ==> 1
 maxArea([5]); // result ==> 0
 maxArea([2, 3, 4]); // result ==> 4  (pontas 2 e 4: 2 × 2 = 4; depois 3 e 4: 1 × 3 = 3)
+/* left 0 (2) | right 2 (4) | 2 × 2 = 4 | best 4 → 2 < 4, left++
+   left 1 (3) | right 2 (4) | 1 × 3 = 3 | best 4 → 3 < 4, left++   (left 2 = right 2: acaba) */
 // nota: O(n) tempo, O(1) espaço. O array NÃO está ordenado: os pointers mexem-se pela altura, não pela soma como no 3Sum.
 // nota2: em [1, 8, 6, 2, 5, 4, 8, 3, 7]: 8 × 1 = 8 (mexe o left), 7 × 7 = 49 (mexe o right), 6 × 3 = 18 (mexe o right).
 
@@ -369,6 +395,10 @@ lengthOfLongestSubstring(""); // result ==> 0
 lengthOfLongestSubstring(" "); // result ==> 1  (o espaço também é um carácter)
 lengthOfLongestSubstring("aA"); // result ==> 2  (maiúscula ≠ minúscula)
 lengthOfLongestSubstring("abba"); // result ==> 2  ("ab"; no 2.º b encolhe para "b"; depois "ba")
+/* right 0 | entra a | sai -    | left 0 | window "a"  | freq { a: 1 }       | best 1
+   right 1 | entra b | sai -    | left 0 | window "ab" | freq { a: 1, b: 1 } | best 2
+   right 2 | entra b | sai a, b | left 2 | window "b"  | freq { a: 0, b: 1 } | best 2   (b ficou com 2: encolhe até voltar a 1)
+   right 3 | entra a | sai -    | left 2 | window "ba" | freq { a: 1, b: 1 } | best 2 */
 // nota: O(n) tempo, O(tamanho do alfabeto) espaço. É substring, não subsequence: "pwke" não conta, porque não é seguido em "pwwkew".
 // nota2: em "pwwkew", no 2.º w o w fica com 2: sai o "p", sai o "w", left = 2 e a window é "w".
 
@@ -414,6 +444,10 @@ characterReplacement("ABAB", 2); // result ==> 4
 characterReplacement("A", 0); // result ==> 1
 characterReplacement("", 2); // result ==> 0
 characterReplacement("AAAB", 0); // result ==> 3  (sem trocas, o maior pedaço de uma só letra é "AAA")
+/* right 0 | entra A | sai - | window "A"   | freq { A: 1 }       | maxFreq 1 | best 1
+   right 1 | entra A | sai - | window "AA"  | freq { A: 2 }       | maxFreq 2 | best 2
+   right 2 | entra A | sai - | window "AAA" | freq { A: 3 }       | maxFreq 3 | best 3
+   right 3 | entra B | sai A | window "AAB" | freq { A: 2, B: 1 } | maxFreq 3 | best 3   (4 - 3 = 1 > k: sai um A; 3 - 3 = 0, pára; maxFreq não desce) */
 // nota: O(n) tempo, O(26) espaço. No LC 3 a window é inválida quando uma letra repete; aqui, quando há mais de k letras diferentes da mais comum.
 // nota2: maxFreq nunca desce ao encolher. Não faz mal: só um maxFreq MAIOR pode dar uma resposta melhor.
 
@@ -459,6 +493,11 @@ function findAnagrams(s, p) {
 
 findAnagrams("cbaebabacd", "abc"); // result ==> [0, 6]  ("cba" e "bac")
 findAnagrams("abab", "ab"); // result ==> [0, 1, 2]
+/* targetCount: a 1, b 1
+   right 0 | entra a | sai - | window "a"  | starts []          (ainda não está cheia)
+   right 1 | entra b | sai - | window "ab" | starts [0]
+   right 2 | entra a | sai a | window "ba" | starts [0, 1]
+   right 3 | entra b | sai b | window "ab" | starts [0, 1, 2] */
 findAnagrams("a", "ab"); // result ==> []
 findAnagrams("", "a"); // result ==> []
 findAnagrams("aaa", "aa"); // result ==> [0, 1]  (as windows "aa" começam nos indexes 0 e 1)
@@ -508,6 +547,9 @@ dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]); // result ==> [1, 1, 4, 2, 
 dailyTemperatures([30, 30, 30]); // result ==> [0, 0, 0]  (igual não é "mais quente")
 dailyTemperatures([]); // result ==> []
 dailyTemperatures([50, 40, 60]); // result ==> [2, 1, 0]  (o 60 resolve o 40 e depois o 50; ninguém aquece depois do 60)
+/* i 0 (50) | sai -    | stack [0]    | answer [0, 0, 0]
+   i 1 (40) | sai -    | stack [0, 1] | answer [0, 0, 0]
+   i 2 (60) | sai 1, 0 | stack [2]    | answer [2, 1, 0]   (answer[1] = 2 - 1; answer[0] = 2 - 0) */
 // nota: O(n) tempo e espaço. Cada index entra e sai uma vez, por isso o while dentro do for continua O(n).
 // nota2: em [73, 74, 75, 71, 69, 72, 76, 73], no dia 5 (72) saem o 69 (res[4] = 1) e o 71 (res[3] = 2); o 75 fica à espera.
 
@@ -547,6 +589,9 @@ evalRPN(["4", "13", "5", "/", "+"]); // result ==> 6
 evalRPN(["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]); // result ==> 22
 evalRPN(["-7", "2", "/"]); // result ==> -3  (trunc corta para zero; floor daria -4)
 evalRPN(["5", "2", "-"]); // result ==> 3  (right = 2 sai primeiro, left = 5; 5 - 2, não 2 - 5)
+/* token "5" | stack [5]
+   token "2" | stack [5, 2]
+   token "-" | right 2, left 5 | stack [3] */
 // nota: O(n) tempo e espaço. Math.trunc(-3.5) = -3 e Math.floor(-3.5) = -4: com negativos diferem.
 // nota2: em ["2","1","+","3","*"]: stack [2,1], o "+" dá [3]; entra o 3, [3,3], o "*" dá [9].
 
@@ -592,18 +637,42 @@ class MinStack {
 
 {
   const ms = new MinStack();
+  // ms.values ==> []
+  // ms.mins ==> []
+
   ms.push(-2);
+  // ms.values ==> [-2]
+  // ms.mins ==> [-2]
+
   ms.push(0);
+  // ms.values ==> [-2, 0]
+  // ms.mins ==> [-2, -2]
+
   ms.push(-3);
+  // ms.values ==> [-2, 0, -3]
+  // ms.mins ==> [-2, -2, -3]
+
   ms.getMin(); // result ==> -3  (values [-2, 0, -3], mins [-2, -2, -3])
   ms.pop();
+  // ms.values ==> [-2, 0]
+  // ms.mins ==> [-2, -2]
+
   ms.top(); // result ==> 0
   ms.getMin(); // result ==> -2  (values [-2, 0], mins [-2, -2])
 
   const other = new MinStack();
   other.push(5);
+  // other.values ==> [5]
+  // other.mins ==> [5]
+
   other.push(3);
+  // other.values ==> [5, 3]
+  // other.mins ==> [5, 3]
+
   other.pop();
+  // other.values ==> [5]
+  // other.mins ==> [5]
+
   other.getMin(); // result ==> 5  (o pop tira o 3 e o seu mínimo; fica mins = [5])
 }
 // nota: todas as operações são O(1). Uma variable min não sabia qual era o mínimo anterior depois de um pop; a stack de mínimos sabe.
@@ -678,6 +747,8 @@ searchRotated([3, 1], 1); // result ==> 1
 searchRotated([1, 2, 3], 3); // result ==> 2  (não rodado)
 searchRotated([], 5); // result ==> -1
 searchRotated([5, 1, 3], 5); // result ==> 0  (mid = 1: a direita 1..3 está ordenada e não tem o 5; hi = 0; depois mid = 0 acha o 5)
+/* lo 0 | hi 2 | mid 1 (1) | leftHalfIsSorted false (5 > 1) | 5 não cabe em 1..3 → hi 0
+   lo 0 | hi 0 | mid 0 (5) | encontrado → return 0 */
 // nota: O(log n) tempo, O(1) espaço. Para achar um value exato usa-se lo <= hi (a zona de 1 elemento ainda é testada); na binary search na resposta usa-se lo < hi e devolve-se lo.
 // nota2: em [4,5,6,7,0,1,2] com target 0: mid 3 (7), a esquerda 4..7 está ordenada e não tem o 0, lo = 4; mid 5 (1), hi = 4; mid 4 (0), return 4.
 
@@ -721,6 +792,9 @@ minEatingSpeed([30, 11, 23, 4, 20], 5); // result ==> 30  (h = número de pilhas
 minEatingSpeed([30, 11, 23, 4, 20], 6); // result ==> 23
 minEatingSpeed([1], 1); // result ==> 1
 minEatingSpeed([4], 2); // result ==> 2  (a 1/hora leva 4 horas, mais que 2; a 2/hora leva 2)
+/* lo 1 | hi 4 | mid 2 | hoursAt(2) = 2 <= 2, chega  → hi 2
+   lo 1 | hi 2 | mid 1 | hoursAt(1) = 4 > 2, não chega → lo 2
+   lo 2 = hi 2: acaba → return 2 */
 // nota: O(n · log(maxPile)) tempo. A binary search é sobre a resposta, não o array. Versão compacta de hoursAt: piles.reduce((total, pile) => total + Math.ceil(pile / speed), 0).
 // nota2: Math.max(...piles) pode rebentar com arrays enormes (centenas de milhares); aí usa um for ou reduce. Math.ceil, não floor: a Koko não come duas pilhas na mesma hora.
 
@@ -764,6 +838,8 @@ function merge(intervals) {
 merge([[1, 3], [2, 6], [8, 10], [15, 18]]); // result ==> [[1, 6], [8, 10], [15, 18]]
 merge([[1, 4], [4, 5]]); // result ==> [[1, 5]]  (tocar conta)
 merge([[1, 4], [2, 3]]); // result ==> [[1, 4]]  (um dentro do outro: o Math.max importa)
+/* current [1, 4] | last undefined → push               | merged [[1, 4]]
+   current [2, 3] | 2 <= 4 → last[1] = max(4, 3) = 4  | merged [[1, 4]] */
 merge([[4, 7], [1, 4]]); // result ==> [[1, 7]]  (input desordenado)
 merge([]); // result ==> []
 merge([[1, 2], [3, 4]]); // result ==> [[1, 2], [3, 4]]  (3 > 2, não se tocam)
@@ -805,6 +881,11 @@ function insert(intervals, newInterval) {
 
 insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]); // result ==> [[1, 2], [3, 10], [12, 16]]
 insert([[1, 3], [6, 9]], [2, 5]); // result ==> [[1, 5], [6, 9]]
+/* start 2 | end 5
+   fase 1: [1, 3] acaba em 3, não é < 2 → não copia nada  | merged []
+   fase 2: engole [1, 3] → start 1, end 5; [6, 9] começa em 6 > 5, pára
+           push [1, 5]                                     | merged [[1, 5]]
+   fase 3: copia [6, 9]                                    | merged [[1, 5], [6, 9]] */
 insert([], [5, 7]); // result ==> [[5, 7]]
 insert([[1, 5]], [6, 8]); // result ==> [[1, 5], [6, 8]]  (fica no fim)
 insert([[3, 5]], [1, 2]); // result ==> [[1, 2], [3, 5]]  (fica no início)
@@ -886,6 +967,9 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   numIslands([["1"]]); // result ==> 1
   numIslands([]); // result ==> 0
   numIslands([["1", "0", "1"]]); // result ==> 2  (separados por um "0"; as diagonais também não contam)
+  /* (0,0) "1" → island 1 | queue [[0, 0]] → sai (0,0), nenhum neighbour "1" → queue [] | grid [["0", "0", "1"]]
+     (0,1) "0" → salta
+     (0,2) "1" → island 2 | queue [[0, 2]] → sai (0,2), nenhum neighbour "1" → queue [] | grid [["0", "0", "0"]] */
 }
 // nota: esta grid tem STRINGS; grid[r][c] === 1 daria sempre false. Tempo e espaço O(rows · cols).
 // nota2: shift() é O(n); com um index que avança fica O(1).
@@ -939,6 +1023,11 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   numIslandsDfs(islandGrid); // result ==> 3
   islandGrid[0][0]; // result ==> "1"  (o input não foi alterado)
   numIslandsDfs([["1", "0", "1"]]); // result ==> 2
+  /* (0,0) "1" → island 1 | dfsSearch(0, 0): marca "0"; cima (-1,0) fora, baixo (1,0) fora, esquerda (0,-1) fora, direita (0,1) é "0": pára
+                         | grid [["0", "0", "1"]]
+     (0,1) "0" → salta
+     (0,2) "1" → island 2 | dfsSearch(0, 2): marca "0"; cima fora, baixo fora, esquerda (0,1) é "0", direita (0,3) fora
+                         | grid [["0", "0", "0"]] */
   numIslandsDfs([]); // result ==> 0
 }
 // nota: DFS vê o que está ligado mas não conta passos; para "menos passos / minutos" usa BFS por levels (bloco seguinte).
@@ -1012,6 +1101,9 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   orangesRotting([[0, 2]]); // result ==> 0  (sem frescas)
   orangesRotting([[1]]); // result ==> -1  (fresca, mas nada podre)
   orangesRotting([[2, 1, 1]]); // result ==> 2  (minuto 1 apodrece a do meio; minuto 2 a da ponta)
+  /* início   | grid [[2, 1, 1]] | fresh 2 | queue [[0, 0]]
+     minuto 1 | grid [[2, 2, 1]] | fresh 1 | queue [[0, 1]]
+     minuto 2 | grid [[2, 2, 2]] | fresh 0 | queue [[0, 2]]   (fresh 0: o while pára) */
 }
 // nota: BFS por levels: o size da queue no início da iteration separa os minutos. Tempo e espaço O(rows · cols); shift() é O(n).
 // nota2: DFS (como nas ilhas) não conta passos; para "minutos" é sempre BFS com todas as origens na queue inicial.
@@ -1037,6 +1129,9 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   buildGraph(3, []); // result ==> [[], [], []]
   buildGraph(3, [[0, 1]]); // result ==> [[1], [], []]
   buildGraph(3, [[0, 1], [0, 2]]); // result ==> [[1, 2], [], []]
+  /* início     | graph [[], [], []]
+     edge [0, 1] | graph [[1], [], []]
+     edge [0, 2] | graph [[1, 2], [], []] */
   buildGraph(2, [[1, 0]]); // result ==> [[], [0]]  (a edge sai do 1 para o 0; só graph[1] recebe)
 }
 // nota: new Array(n).fill([]) põe o MESMO array em todas as posições; um push aparecia em todos os nodes.
@@ -1080,6 +1175,11 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   };
 
   canFinish(3, [[1, 0], [2, 0]]); // result ==> true  (faz o 0; depois o 1 e o 2)
+  /* passo 2: graph [[1, 2], [], []] | inDegree [0, 1, 1]
+     passo 3: queue [0]
+     passo 4: faz 0 | done 1 | inDegree [0, 0, 0] | queue [1, 2]
+              faz 1 | done 2 | inDegree [0, 0, 0] | queue [2]
+              faz 2 | done 3 | inDegree [0, 0, 0] | queue []   → done 3 === 3: true */
   canFinish(3, [[1, 0], [2, 1]]); // result ==> true  (uma cadeia: 0, 1, 2)
   canFinish(2, [[1, 0]]); // result ==> true
   canFinish(2, [[1, 0], [0, 1]]); // result ==> false  (cycle: inDegree [1, 1], a queue começa vazia)
@@ -1136,6 +1236,16 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   subsets([]); // result ==> [[]]
   subsets([7]); // result ==> [[], [7]]  (bt(0) guarda []; depois push 7 e bt(1) guarda [7])
   subsets([1, 2, 3, 4]).length; // result ==> 16  (2^4)
+  // length = quantos subsets há; não conta os números lá dentro
+  /* subsets([1, 2, 3]), uma linha por chamada de bt (cada uma guarda uma cópia de current):
+     bt(0) | current []        | res.length 1
+     bt(1) | current [1]       | res.length 2
+     bt(2) | current [1, 2]    | res.length 3
+     bt(3) | current [1, 2, 3] | res.length 4
+     bt(3) | current [1, 3]    | res.length 5   (pop do 3 e do 2, push do 3)
+     bt(2) | current [2]       | res.length 6
+     bt(3) | current [2, 3]    | res.length 7
+     bt(3) | current [3]       | res.length 8 */
 }
 // nota: res.push(current) sem cópia guardava 8 vezes o MESMO array, que no fim ficava vazio. Tempo O(n · 2^n).
 // nota2: o JS sobe a function bt para o topo da function de fora; por isso bt(0) funciona antes da linha onde bt aparece.
@@ -1174,6 +1284,15 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   permute([1, 2, 3]).map((p) => p.join()).toSorted(); // result ==> ["1,2,3", "1,3,2", "2,1,3", "2,3,1", "3,1,2", "3,2,1"]  (6 permutations)
   permute([1]); // result ==> [[1]]
   permute([1, 2]).length; // result ==> 2  ([1,2] e [2,1]; 2! = 2)
+  // length = quantas permutations há; não conta os números lá dentro
+  /* escolhe 1 | current [1]    | used [true, false]
+     escolhe 2 | current [1, 2] | used [true, true]   → cheio: guarda | res [[1, 2]]
+     desfaz 2  | current [1]    | used [true, false]
+     desfaz 1  | current []     | used [false, false]
+     escolhe 2 | current [2]    | used [false, true]
+     escolhe 1 | current [2, 1] | used [true, true]   → cheio: guarda | res [[1, 2], [2, 1]]
+     desfaz 1  | current [2]    | used [false, true]
+     desfaz 2  | current []     | used [false, false] */
 }
 // nota: em Subsets [1,2] = [2,1], por isso só se anda para a frente (start); aqui a ordem conta, por isso volta-se ao 0 e salta-se o usado. Tempo O(n · n!).
 // nota2: used[i] = false no fim é o "desfazer": sem ele, o número ficava bloqueado para os outros branches.
@@ -1211,6 +1330,11 @@ insert([[1, 5]], [2, 3]); // result ==> [[1, 5]]  (sobrepõe: min dos inícios 1
   combinationSum([2, 3, 5], 8).map((c) => c.join()).toSorted(); // result ==> ["2,2,2,2", "2,3,3", "3,5"]
   combinationSum([2], 1); // result ==> []
   combinationSum([3], 9); // result ==> [[3, 3, 3]]  (só há o 3; repete até remaining chegar a 0)
+  /* bt(0, 9) | current []
+     bt(0, 6) | current [3]
+     bt(0, 3) | current [3, 3]
+     bt(0, 0) | current [3, 3, 3] → remaining 0: guarda | res [[3, 3, 3]]
+     depois cada bt faz pop e volta para trás: não há mais candidates */
 }
 // nota: bt(i) permite repetir o mesmo número; bt(i + 1) usa cada um no máximo uma vez (como em Subsets).
 // nota2: tempo exponencial, ~O(2^target); a recursion tem no máximo O(target) levels.
@@ -1227,6 +1351,7 @@ class MinHeap {
   constructor() {
     this.items = [];
   }
+  // size = quantos values estão no heap (o items.length)
   get size() {
     return this.items.length;
   }
@@ -1302,11 +1427,20 @@ class MinHeap {
   for (const x of [5, 3, 8, 1, 9, 1, -2]) {
     mixed.push(x);
   }
+  // mixed.items ==> [-2, 3, 1, 5, 9, 8, 1]
+  // mixed.size ==> 7
+  // size = quantos values estão no heap; não olha para os values
+
   mixed.peek(); // result ==> -2
   const drained = [];
+  // drained ==> []
+
   while (mixed.size) {
     drained.push(mixed.pop());
   }
+  // mixed.items ==> []
+  // drained ==> [-2, 1, 1, 3, 5, 8, 9]
+
   drained; // result ==> [-2, 1, 1, 3, 5, 8, 9]  (sai sempre por ordem)
   new MinHeap().pop(); // result ==> undefined
 }
@@ -1338,6 +1472,12 @@ class MinHeap {
   };
 
   findKthLargest([3, 2, 1, 5, 6, 4], 2); // result ==> 5  (heap fica {2,3}, {3,5}, {5,6}; o 4 entra e sai)
+  /* entra 3 | sai - | heap.items [3]
+     entra 2 | sai - | heap.items [2, 3]
+     entra 1 | sai 1 | heap.items [2, 3]   (size 3 > k: tira o menor)
+     entra 5 | sai 2 | heap.items [3, 5]
+     entra 6 | sai 3 | heap.items [5, 6]
+     entra 4 | sai 4 | heap.items [5, 6]   → peek() = 5 */
   findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4); // result ==> 4  (repetidos contam)
   findKthLargest([1], 1); // result ==> 1
   findKthLargest([-1, -5, -3], 1); // result ==> -1
@@ -1401,6 +1541,14 @@ class MinHeap {
 
   rob([2, 7]); // result ==> 7  (max(2, 7))
   rob([2, 7, 9]); // result ==> 11  (max(7, 2 + 9))
+  /* rob (tabela):
+     house 2 | current max(0, 0 + 2) = 2  | prevPrev 0 | prev 2
+     house 7 | current max(2, 0 + 7) = 7  | prevPrev 2 | prev 7
+     house 9 | current max(7, 2 + 9) = 11 | prevPrev 7 | prev 11
+     robMemo com [2, 7, 9] (memo com keys números: escrito como pares [key, value]):
+     bestUpTo(0) | skip 0 | take 2  | memo [[0, 2]]
+     bestUpTo(1) | skip 2 | take 7  | memo [[0, 2], [1, 7]]
+     bestUpTo(2) | skip 7 | take 11 | memo [[0, 2], [1, 7], [2, 11]] */
   for (const f of [rob, robMemo]) {
     f([2, 7, 9, 3, 1]); // result ==> 12  (2 + 9 + 1)
     f([1, 2, 3, 1]); // result ==> 4  (1 + 3)
@@ -1441,6 +1589,15 @@ class MinHeap {
   coinChange([1], 0); // result ==> 0
   coinChange([1, 3, 4], 6); // result ==> 2  (3+3; o guloso daria 4+1+1)
   coinChange([2, 5], 7); // result ==> 2  (dp[7] = dp[5] + 1: 5 + 2)
+  /* início | dp [0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity]
+     v 1 | nenhuma moeda cabe                        | dp[1] Infinity
+     v 2 | moeda 2: dp[0] + 1 = 1                    | dp[2] 1
+     v 3 | moeda 2: dp[1] + 1 = Infinity             | dp[3] Infinity
+     v 4 | moeda 2: dp[2] + 1 = 2                    | dp[4] 2
+     v 5 | moeda 2: dp[3] + 1 = Infinity; moeda 5: dp[0] + 1 = 1 | dp[5] 1
+     v 6 | moeda 2: dp[4] + 1 = 3; moeda 5: dp[1] + 1 = Infinity | dp[6] 3
+     v 7 | moeda 2: dp[5] + 1 = 2; moeda 5: dp[2] + 1 = 2        | dp[7] 2
+     fim | dp [0, Infinity, 1, Infinity, 2, 1, 3, 2] */
 }
 // nota: "a maior moeda primeiro" (guloso) falha: para 6 com [1,3,4] dá 4+1+1 (3 moedas); a DP encontra 3+3 (2).
 // nota2: dp[v] = 1 + min(dp[v - moeda]). Tempo O(amount · coins), espaço O(amount).
@@ -1472,6 +1629,10 @@ class MinHeap {
   lengthOfLIS([7, 7, 7, 7]); // result ==> 1  (iguais não contam)
   lengthOfLIS([]); // result ==> 0
   lengthOfLIS([3, 1, 2]); // result ==> 2  (1, 2; o 3 não pode vir antes de números menores e continuar a subir)
+  /* início   | dp [1, 1, 1]
+     i 1 (1)  | j 0 (3): 3 < 1? não          | dp [1, 1, 1]
+     i 2 (2)  | j 0 (3): não; j 1 (1): 1 < 2, dp[1] + 1 = 2 | dp [1, 1, 2]
+     Math.max(...dp) = 2 */
 }
 // nota: dp.at(-1) é só a melhor que acaba no ÚLTIMO número; a melhor pode acabar antes, por isso Math.max(...dp).
 // nota2: tempo O(n²), espaço O(n). Existe uma versão O(n log n); O(n²) é aceite.
@@ -1499,6 +1660,12 @@ class MinHeap {
   };
 
   longestCommonSubsequence("abc", "ac"); // result ==> 2  (a = a → diagonal 0 + 1; c = c → diagonal 1 + 1)
+  /* uma linha por row i (cols j = "", "a", "c"):
+     i 0 ("")  | dp[0] [0, 0, 0]
+     i 1 ("a") | dp[1] [0, 1, 1]   (a = a: diagonal 0 + 1; a ≠ c: max(cima 0, esquerda 1))
+     i 2 ("b") | dp[2] [0, 1, 1]   (b não é igual a nada: copia o melhor de cima/esquerda)
+     i 3 ("c") | dp[3] [0, 1, 2]   (c = c: diagonal dp[2][1] = 1, + 1)
+     return dp[3][2] = 2 */
   longestCommonSubsequence("abcde", "ace"); // result ==> 3  ("ace")
   longestCommonSubsequence("abc", "def"); // result ==> 0
   longestCommonSubsequence("", "abc"); // result ==> 0
@@ -1528,6 +1695,10 @@ class MinHeap {
   uniquePaths(3, 2); // result ==> 3
   uniquePaths(1, 1); // result ==> 1
   uniquePaths(2, 3); // result ==> 3  (row de baixo: 1, 1 + 1 = 2, 1 + 2 = 3)
+  /* início | dp [[1, 1, 1], [1, 1, 1]]
+     (1,1)  | cima 1 + esquerda 1 = 2 | dp [[1, 1, 1], [1, 2, 1]]
+     (1,2)  | cima 1 + esquerda 2 = 3 | dp [[1, 1, 1], [1, 2, 3]]
+     return dp[1][2] = 3 */
 }
 // nota: um DFS a contar caminhos percorre cada um (exponencial); a DP soma contagens, cada cell uma vez.
 // nota2: tempo e espaço O(m · n).
@@ -1588,6 +1759,13 @@ const toArray = (head) => {
   };
 
   toArray(removeNthFromEnd(toList([1, 2, 3, 4, 5]), 2)); // result ==> [1, 2, 3, 5]  (fast acaba em null, slow no 3; o 4 sai)
+  /* início          | fast dummy | slow dummy
+     passo 2, i 0    | fast 1     | slow dummy
+     passo 2, i 1    | fast 2     | slow dummy
+     passo 2, i 2    | fast 3     | slow dummy   (n + 1 = 3 passos à frente)
+     passo 3         | fast 4     | slow 1
+     passo 3         | fast 5     | slow 2
+     passo 3         | fast null  | slow 3       → target 4; slow.next = 5 */
   toArray(removeNthFromEnd(toList([1]), 1)); // result ==> []
   toArray(removeNthFromEnd(toList([1, 2]), 2)); // result ==> [2]  (remove a head)
   toArray(removeNthFromEnd(toList([1, 2]), 1)); // result ==> [1]
@@ -1633,6 +1811,9 @@ const toArray = (head) => {
   toArray(addTwoNumbers(toList([9, 9, 9, 9]), toList([9, 9]))); // result ==> [8, 9, 0, 0, 1]  (tamanhos diferentes)
   toArray(addTwoNumbers(toList([5]), toList([5]))); // result ==> [0, 1]  (vai-um no fim)
   toArray(addTwoNumbers(toList([1]), toList([9, 9]))); // result ==> [0, 0, 1]  (1 + 99 = 100; o carry cria o último 1)
+  /* a 1 | b 9 | sum 1 + 9 + 0 = 10 | fica 0 | carry 1 | resultado 0
+     a 0 | b 9 | sum 0 + 9 + 1 = 10 | fica 0 | carry 1 | resultado 0 → 0   (node1 já é null: a vale 0)
+     a 0 | b 0 | sum 0 + 0 + 1 = 1  | fica 1 | carry 0 | resultado 0 → 0 → 1   (só o carry mantém o while) */
 }
 // nota: sum % 10 dá o dígito que fica; Math.floor(sum / 10) dá o que vai para a casa seguinte. Não pares enquanto houver carry.
 // nota2: tempo e espaço O(max(n, m)).
@@ -1703,6 +1884,10 @@ const toTree = (values) => {
 
   isValidBST(toTree([5, 4, 6, null, null, 3, 7])); // result ==> false  (o 3 está à direita do 5: o intervalo dele é (5, 6))
   isValidBST(toTree([2, 1, 3])); // result ==> true
+  /* node 2 | intervalo (-Infinity, Infinity) | ok
+     node 1 | intervalo (-Infinity, 2)        | ok   (esquerda: max passa a 2)
+     node 3 | intervalo (2, Infinity)         | ok   (direita: min passa a 2)
+     os children de 1 e 3 são null → true */
   isValidBST(toTree([5, 1, 4, null, null, 3, 6])); // result ==> false
   isValidBST(toTree([2, 2, 2])); // result ==> false  (values iguais)
   isValidBST(null); // result ==> true
@@ -1750,6 +1935,12 @@ const toTree = (values) => {
 
   const lcaRoot = toTree([3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]);
   lowestCommonAncestor(lcaRoot, findNode(lcaRoot, 5), findNode(lcaRoot, 4)).val; // result ==> 5  (o 5 pára logo e não desce; um está por cima do outro)
+  /* p = 5, q = 4; por ordem em que cada chamada acaba:
+     lca(5)                            → é o p: return 5 (não desce)
+     lca(0) | left null | right null   → return null
+     lca(8) | left null | right null   → return null
+     lca(1) | left null | right null   → return null
+     lca(3) | left 5    | right null   → só um lado: return 5 */
   lowestCommonAncestor(lcaRoot, findNode(lcaRoot, 5), findNode(lcaRoot, 1)).val; // result ==> 3
   lowestCommonAncestor(lcaRoot, findNode(lcaRoot, 7), findNode(lcaRoot, 8)).val; // result ==> 3
   lowestCommonAncestor(lcaRoot, findNode(lcaRoot, 6), findNode(lcaRoot, 4)).val; // result ==> 5  (o 6 está à esquerda do 5 e o 4 à direita, por baixo do 2)
@@ -1795,6 +1986,10 @@ const toTree = (values) => {
   levelOrder(null); // result ==> []
   levelOrder(toTree([1, 2, null, 3])); // result ==> [[1], [2], [3]]  (tree torta)
   levelOrder(toTree([1, 2, 3])); // result ==> [[1], [2, 3]]  (a root, depois os dois children)
+  /* size = quantos nodes estão na queue no início do level
+     início | queue [1]
+     size 1 | level [1]    | queue [2, 3] | levels [[1]]
+     size 2 | level [2, 3] | queue []     | levels [[1], [2, 3]] */
 }
 // nota: o mesmo código resolve LC 199 Right Side View (o último de cada level) e LC 103 Zigzag (inverter os levels ímpares).
 // nota2: DFS desce até ao fundo de um branch primeiro; para "level a level" usa BFS com uma queue. Tempo e espaço O(n).
